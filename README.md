@@ -59,6 +59,8 @@ Open it in mobile Chrome/Safari → **Share → Add to Home Screen**. It install
 
 ```
 parkpath/
+├── .github/workflows/
+│   └── sync-sw-version.yml  # auto-bumps the sw.js cache version on push
 ├── index.html      # the whole app — markup + CSS + JS in one file
 ├── sw.js           # offline app-shell service worker
 ├── manifest.json   # PWA manifest
@@ -68,6 +70,25 @@ parkpath/
 
 > **Single-file app:** everything lives in `index.html` — open it in the repo and you can read the
 > entire project top to bottom without jumping between files. Still zero dependencies, still no build step.
+
+## 🔄 Automatic cache versioning
+
+`sw.js` stores the offline cache under a versioned key (`const CACHE = 'parkpath-…'`).
+Whenever you push a change to `index.html`, `manifest.json`, or `icon.png`, the
+**`sync-sw-version.yml`** GitHub Actions workflow:
+
+1. computes a **content hash** of those three files,
+2. rewrites the `CACHE` line in `sw.js` to match,
+3. checks the syntax (`node --check`) and commits the change back.
+
+Every deploy therefore busts stale caches automatically — no manual version bumps, ever.
+
+**Loop-safe by design:** the workflow only *triggers* on the three assets, but the bot only ever
+*commits* `sw.js` (which can't re-trigger it), and the commit message carries `[skip ci]` as a
+second guard. The hash is deterministic, so a re-run with unchanged assets is a no-op.
+
+> Requires **Settings → Actions → General → Workflow permissions → "Read and write permissions"**
+> (or the `permissions: contents: write` block already in the file, which covers new repos).
 
 ## 🔐 Privacy
 
