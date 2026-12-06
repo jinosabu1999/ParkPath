@@ -1300,31 +1300,86 @@ input[type="range"] {
 .car-chip .cc-chev { color: var(--dim); width: 13px; height: 13px; }
 .cc-emoji { font-size: 15px; line-height: 1; }
 
+/* --- settings/car sheets: close button stays pinned while scrolling --- */
+.sheet .sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: -10px -18px 0;
+  padding: 12px 18px 10px;
+  background: rgba(13, 17, 26, 0.86);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 /* --- ticket sheet: compact so hero + dock are visible without scrolling --- */
 .sheet.ticket { max-height: 92dvh; padding-top: 8px; padding-bottom: calc(16px + var(--safe-b)); }
-.sheet.ticket .grabber { margin-bottom: 10px; }
-.sheet.ticket .ticket-head { margin-bottom: 2px; }
-.sheet.ticket .ticket-id h3 { font-size: 20px; }
+.sheet.ticket .grabber { margin-bottom: 8px; }
+.sheet.ticket .ticket-head { margin-bottom: 2px; align-items: center; }
+.sheet.ticket .ticket-id h3 { font-size: 19px; }
 .sheet.ticket .ticket-meta { margin-bottom: 0; }
-.sheet.ticket .perf { margin: 11px 0; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.sheet.ticket .perf { margin: 9px 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
 .form-grid .field { margin-bottom: 0; min-width: 0; }
 .field span { margin-bottom: 5px; font-size: 12px; }
-.field input, .field textarea { padding: 11px 12px; font-size: 15px; border-radius: 13px; }
-.name-chips { margin: -2px 0 10px; }
-.photo-row.compact { margin-bottom: 12px; }
-.photo-row.compact .btn.dashed { width: 100%; height: 52px; padding: 0 14px; }
-.timer-row { margin-bottom: 12px; }
+.field input, .field textarea { padding: 10px 12px; font-size: 15px; border-radius: 13px; }
+.name-chips { margin: -2px 0 9px; display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.name-chips::-webkit-scrollbar { display: none; }
+.name-chips button { flex: none; }
+.photo-row.compact { margin-bottom: 10px; }
+.photo-row.compact .btn.dashed { width: 100%; height: 48px; padding: 0 14px; }
+.timer-row { margin-bottom: 10px; }
 .timer-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .timer-label .ico { color: var(--dim); }
 .timer-chips button { padding: 8px 5px; font-size: 12.5px; }
-.sheet-actions { gap: 10px; }
+
+/* actions pin to the sheet bottom — save + dock ALWAYS on screen */
+.sheet.ticket .sheet-actions {
+  position: sticky;
+  bottom: calc(-16px - var(--safe-b, 0px));
+  z-index: 6;
+  margin: 2px -18px 0;
+  padding: 10px 18px calc(12px + var(--safe-b, 0px));
+  background: rgba(13, 17, 26, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sheet.ticket .dock { gap: 10px; }
+@media (max-width: 380px) {
+  .sheet.ticket .ticket-stamp { display: none; }
+}
 .btn.hero { padding: 16px; font-size: 17.5px; gap: 9px; border-radius: 18px; }
 .btn.hero .ico { width: 19px; height: 19px; }
-.dock-btn { padding: 9px 4px 8px; gap: 4px; border-radius: 16px; }
+.dock-btn { position: relative; padding: 9px 4px 8px; gap: 4px; border-radius: 16px; }
 .dock-btn .ico { width: 20px; height: 20px; }
 .dock-btn span { font-size: 10.5px; }
 .dock-btn.danger .ico { color: var(--red); }
+
+/* image export busy state — spinner where the icon was */
+.dock-btn.busy { pointer-events: none; opacity: 0.9; }
+.dock-btn.busy .ico { visibility: hidden; }
+.dock-btn.busy::before {
+  content: "";
+  position: absolute;
+  top: 9px; left: 50%;
+  width: 20px; height: 20px;
+  margin-left: -10px;
+  border: 2.5px solid rgba(255, 255, 255, 0.22);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* delete lives in the ticket header now — red-tinted icon button */
+.icon-btn.danger-btn {
+  color: var(--red);
+  border-color: rgba(255, 90, 90, 0.4);
+  background: var(--red-soft);
+}
+.icon-btn.danger-btn:active { border-color: rgba(255, 90, 90, 0.8); }
 
 /* --- settings revamp: section labels + icon tiles --- */
 .set-label {
@@ -1469,7 +1524,8 @@ input[type="range"] {
 <symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.8v-10M7.6 9.2 12 4.8l4.4 4.4M5 19.5h14"/></g></symbol>
 <symbol id="i-eraser" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.4 4.6 5 5a1.8 1.8 0 0 1 0 2.5l-6.4 6.4a1.8 1.8 0 0 1-2.5 0l-5-5a1.8 1.8 0 0 1 0-2.5l6.4-6.4a1.8 1.8 0 0 1 2.5 0Z"/><path d="M13 20h7"/></g></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12.6 6 8.3A2.2 2.2 0 0 1 8.1 6.8h7.8a2.2 2.2 0 0 1 2.1 1.5l1.6 4.3"/><rect x="3.2" y="12.6" width="17.6" height="5.4" rx="1.9"/><path d="M6.4 18v1.7M17.6 18v1.7M6.7 15.3h2M15.3 15.3h2"/></g></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.3 5.7 4 4L8.6 19.4l-4.5 1-4.5L14.3 5.7Z"/><path d="m12.6 7.4 4 4"/></g></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-imagedl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="11.5" rx="2.4"/><circle cx="8.8" cy="7.8" r="1.35"/><path d="m5.6 12.7 3.2-3.2a1.25 1.25 0 0 1 1.75 0l4.4 4.4"/><path d="M12 16.4v4.1M9.7 18.5 12 20.8l2.3-2.3"/></g></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
 <symbol id="i-sat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9.6 9.6 4.8 4.8M8.2 13.6l2.2 2.2-2.6 2.6a3.7 3.7 0 0 1-5.2-5.2l2.6-2.6 2.2 2.2M15.8 10.4l-2.2-2.2 2.6-2.6a3.7 3.7 0 0 1 5.2 5.2l-2.6 2.6-2.2-2.2"/><path d="M12 19.6v2M9.4 21.6h5.2"/></g></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4.2M6 4.2h10.4l-2.2 3.6 2.2 3.6H6"/></g></symbol>
@@ -1620,7 +1676,7 @@ input[type="range"] {
       </div>
 
       <div class="find-actions">
-        <button id="btnCompass" class="btn ghost"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg>compass</button>
+        <button id="btnCompass" class="btn ghost"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg><span id="btnCompassLbl">compass</span></button>
         <button id="btnSound" class="btn ghost"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg><span id="btnSoundLbl">on</span></button>
         <button id="btnFound" class="btn primary"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>I found it</button>
       </div>
@@ -1666,7 +1722,8 @@ input[type="range"] {
         <div class="ticket-when" id="sheetWhen">—</div>
       </div>
       <div class="ticket-stamp" aria-hidden="true">PARKED</div>
-      <button class="icon-btn sm" data-close="sheet" aria-label="Close">✕</button>
+      <button id="btnDelete" class="icon-btn sm danger-btn" aria-label="Delete spot" title="Delete spot"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>
+      <button class="icon-btn sm" data-close="sheet" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
     </div>
 
     <div class="ticket-meta" id="sheetCoords">–</div>
@@ -1711,8 +1768,7 @@ input[type="range"] {
       <div class="dock">
         <button id="btnNavigate" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-walk"/></svg><span>walk</span></button>
         <button id="btnShare" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>share</span></button>
-        <button id="btnExportImg" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-image"/></svg><span>image</span></button>
-        <button id="btnDelete" class="dock-btn danger"><svg class="ico" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span>delete</span></button>
+        <button id="btnExportImg" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-imagedl"/></svg><span>image</span></button>
       </div>
     </div>
   </div>
@@ -1753,7 +1809,7 @@ input[type="range"] {
       <div class="set-row">
         <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
         <div class="row-text"><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
-        <button id="btnNotify" class="btn tiny ghost">enable</button>
+        <label class="switch"><input type="checkbox" id="setNotify" checked><i></i></label>
       </div>
     </div>
 
@@ -1773,7 +1829,7 @@ input[type="range"] {
       <div class="set-row">
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
         <div class="row-text"><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
-        <button id="btnCompassSet" class="btn tiny ghost">enable</button>
+        <label class="switch"><input type="checkbox" id="setCompass"><i></i></label>
       </div>
     </div>
 
@@ -1936,7 +1992,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- settings
   const settings = Object.assign(
-    { sound: true, vibe: true, calib: 0, voice: true, autoArrival: true },
+    { sound: true, vibe: true, calib: 0, voice: true, autoArrival: true, notify: true },
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
@@ -2162,6 +2218,7 @@ input[type="range"] {
     carsSub: $('#carsSub'),
     distBox: $('#distBox'),
     btnSoundLbl: $('#btnSoundLbl'),
+    btnCompassLbl: $('#btnCompassLbl'),
     slab: $('#parkSlab'),
     slabStatus: $('#slabStatus'),
     slideTrack: $('#slideTrack'),
@@ -2530,17 +2587,17 @@ input[type="range"] {
 
   function updateCompassUI() {
     const on = compassFresh();
-    const sensorKnown = orientBound || (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function');
+    const sensorKnown = orientBound || !!window.DeviceOrientationEvent;
     els.btnCompass.classList.toggle('on', on);
-    els.btnCompass.textContent = on ? '🧭 live' : '🧭 compass';
+    if (els.btnCompassLbl) els.btnCompassLbl.textContent = on ? 'live' : 'compass';
     const stateEl = $('#compassState');
     if (stateEl) {
       stateEl.textContent = on ? 'live · ' + headingSrc + ' heading'
         : orientBound ? 'listening…'
         : sensorKnown ? 'not enabled' : 'no sensor on this device';
     }
-    const setBtn = $('#btnCompassSet');
-    if (setBtn) setBtn.disabled = orientBound;
+    const sw = $('#setCompass');
+    if (sw) sw.checked = orientBound;
   }
 
   // ---------------------------------------------------------- spots
@@ -2586,41 +2643,21 @@ input[type="range"] {
     if (parkBusy) return;
     parkBusy = true;
     els.slab.classList.add('locating');
-    setSlabStatus('locking position…');
     beep(660, 0.06, 0.03);
 
-    let fix = null;
-    // 1) the watch's current fix — instant, zero waiting (the screenshot case)
-    if (userPos && Date.now() - userPos.ts < 30000) {
-      fix = { coords: { latitude: userPos.lat, longitude: userPos.lon, accuracy: userPos.acc } };
-    }
-    // 2) any cached fix, fast
-    if (!fix) {
-      setSlabStatus('checking cached position…');
-      fix = await tryFix({ enableHighAccuracy: false, maximumAge: 60000, timeout: 3000 }).catch(() => null);
-    }
-    // 3) short high-accuracy attempt
-    if (!fix) {
-      setSlabStatus('high-accuracy search…');
-      fix = await tryFix({ enableHighAccuracy: true, maximumAge: 5000, timeout: 6000 }).catch(() => null);
-    }
-    // 4) any previous watch position, however old
-    if (!fix && userPos) {
-      fix = { coords: { latitude: userPos.lat, longitude: userPos.lon, accuracy: userPos.acc } };
-    }
-    // 5) nothing at all → save the ticket NOW and attach location the moment it arrives
-
+    // ZERO waiting: use whatever position we already have and open the
+    // ticket on this very tick. Better coords attach in the background.
     const now = Date.now();
-    const old = fix
-      ? nearestOldSpot(fix.coords.latitude, fix.coords.longitude, 90)
-      : null;
+    const fresh = !!(userPos && now - userPos.ts < 30000);
+    const pos = userPos;
+    const old = pos ? nearestOldSpot(pos.lat, pos.lon, 90) : null;
     const spot = {
       id: uid(),
       carId: currentCarId,
-      lat: fix ? fix.coords.latitude : null,
-      lon: fix ? fix.coords.longitude : null,
-      acc: fix ? fix.coords.accuracy : null,
-      locPending: !fix,
+      lat: pos ? pos.lat : null,
+      lon: pos ? pos.lon : null,
+      acc: pos ? pos.acc : null,
+      locPending: !pos,
       createdAt: now,
       foundAt: null,
       name: old && old.name ? old.name : '',
@@ -2630,22 +2667,42 @@ input[type="range"] {
       place: old && old.name ? old.name : ''
     };
 
-    if (fix) setSlabStatus('saved ✓ ±' + Math.round(spot.acc || 0) + 'm');
-    else setSlabStatus('saved — GPS will lock in the background');
-    beep(980, 0.1, 0.05);
-    vibrate(50);
-
+    spots.push(spot);
     activeId = spot.id;
-    await saveSpot(spot);
     parkBusy = false;
     els.slab.classList.remove('locating');
     resetSlide();
+    renderAll();
     openSheet(spot.id, true);
     switchView('find');
-    toast(fix
+    beep(980, 0.1, 0.05);
+    vibrate(50);
+    setSlabStatus(pos ? 'saved ✓' : 'saved — GPS will lock in the background');
+    toast(pos
       ? (old && old.name ? 'Parked at “' + old.name + '” again' : 'Spot saved')
       : 'Spot saved — locking location in background…',
-      fix ? 'good' : undefined);
+      pos ? 'good' : undefined);
+
+    // persist in the background (IndexedDB write must not block the UI)
+    dbPut(spot).catch(() => {});
+
+    // if the position we used wasn't fresh, quietly upgrade it
+    if (!fresh) {
+      tryFix({ enableHighAccuracy: true, maximumAge: 0, timeout: 6000 }).then((f) => {
+        if (!f || !f.coords) return;
+        const cur = spots.find((x) => x.id === spot.id);
+        if (!cur || cur.foundAt) return;
+        const acc = f.coords.accuracy;
+        const better = cur.lat == null || (acc != null && (cur.acc == null || acc < cur.acc * 0.5));
+        if (!better) return;
+        cur.lat = f.coords.latitude;
+        cur.lon = f.coords.longitude;
+        cur.acc = acc;
+        cur.locPending = false;
+        dbPut(cur).catch(() => {});
+        if (activeId === cur.id) toast('Location locked ✓', 'good');
+      }).catch(() => {});
+    }
   }
 
   // ---------------------------------------------------------- find loop
@@ -3411,6 +3468,7 @@ input[type="range"] {
   const timerNotified = new Set();
 
   function askNotify() {
+    if (settings.notify === false) return;
     if (!('Notification' in window)) return;
     if (Notification.permission === 'default') {
       Notification.requestPermission().then((p) => {
@@ -3420,6 +3478,7 @@ input[type="range"] {
   }
 
   function notify(title, body) {
+    if (settings.notify === false) return;
     if ('Notification' in window && Notification.permission === 'granted') {
       try { new Notification(title, { body, tag: 'parkpath' }); } catch (e) {}
     }
@@ -3502,12 +3561,23 @@ input[type="range"] {
   function exportTicketImage() {
     const s = spots.find((x) => x.id === editingId);
     if (!s) return;
+    const btn = $('#btnExportImg');
+    if (btn && btn.classList.contains('busy')) return;
+    const lbl = btn ? btn.querySelector('span') : null;
+    if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+    if (lbl) lbl.textContent = 'working';
+    const done = () => {
+      setTimeout(() => {
+        if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
+        if (lbl) lbl.textContent = 'image';
+      }, 350);
+    };
     const W = 720, H = 960, dpr = 2;
     const cv = document.createElement('canvas');
     cv.width = W * dpr;
     cv.height = H * dpr;
     const x = cv.getContext('2d');
-    if (!x) { toast('Canvas unavailable here', 'bad'); return; }
+    if (!x) { done(); toast('Canvas unavailable here', 'bad'); return; }
     x.scale(dpr, dpr);
 
     x.fillStyle = '#0A0E16';
@@ -3544,7 +3614,10 @@ input[type="range"] {
 
     x.fillStyle = '#F2F4F9';
     x.font = '700 40px -apple-system, sans-serif';
-    const name = s.name || 'Unnamed spot';
+    // live form values first — the ticket shows what's ON SCREEN, even unsaved
+    const liveName = ($('#fName') && $('#fName').value.trim()) || '';
+    const liveNote = ($('#fNote') && $('#fNote').value.trim()) || '';
+    const name = liveName || s.name || 'Unnamed spot';
     x.fillText(name.length > 22 ? name.slice(0, 21) + '…' : name, 60, 258);
 
     x.fillStyle = '#9AA3B8';
@@ -3553,7 +3626,7 @@ input[type="range"] {
       fmtTime(s.createdAt),
       s.lat != null ? coordStr(s.lat, s.lon) : 'location pending…',
       s.acc != null ? 'accuracy ±' + Math.round(s.acc) + 'm' : '',
-      s.note || ''
+      liveNote || s.note || ''
     ].filter(Boolean);
     lines.forEach((t, i) => x.fillText(String(t).slice(0, 34), 60, 316 + i * 44));
 
@@ -3586,6 +3659,7 @@ input[type="range"] {
     x.fillText('never forget where you parked', 60, H - 48);
 
     cv.toBlob(async (blob) => {
+      done();
       if (!blob) { toast('Could not render the ticket', 'bad'); return; }
       try {
         const file = new File([blob], 'parkpath-ticket.png', { type: 'image/png' });
@@ -3885,10 +3959,7 @@ input[type="range"] {
     $('#setArrival').checked = settings.autoArrival !== false;
     $('#setCalib').value = settings.calib;
     $('#calibVal').textContent = settings.calib + '°';
-    if ('Notification' in window && Notification.permission === 'granted') {
-      $('#btnNotify').textContent = 'enabled';
-      $('#btnNotify').classList.add('on');
-    }
+    $('#setNotify').checked = settings.notify !== false;
     updateCompassUI();
     els.settings.hidden = false;
   });
@@ -4022,15 +4093,57 @@ input[type="range"] {
     saveSettings();
     toast('Calibration reset');
   });
-  $('#btnCompassSet').addEventListener('click', enableCompass);
-  $('#btnNotify').addEventListener('click', async () => {
-    if (!('Notification' in window)) { toast('Notifications not supported here', 'bad'); return; }
-    const p = await Notification.requestPermission();
-    if (p === 'granted') {
-      $('#btnNotify').textContent = 'enabled';
-      $('#btnNotify').classList.add('on');
-      toast('Parking alerts enabled', 'good');
-    } else toast('Permission denied', 'bad');
+  $('#setCompass').addEventListener('change', async (e) => {
+    if (e.target.checked) {
+      const ok = await enableCompass();
+      if (!ok) e.target.checked = false;
+    } else {
+      if (orientBound) {
+        window.removeEventListener('deviceorientation', onOrient, true);
+        window.removeEventListener('deviceorientationabsolute', onOrient, true);
+        orientBound = false;
+      }
+      heading = null;
+      headingSrc = null;
+      headingTs = 0;
+      updateCompassUI();
+      toast('Compass off');
+    }
+  });
+  $('#setNotify').addEventListener('change', async (e) => {
+    if (e.target.checked) {
+      if (!('Notification' in window)) {
+        e.target.checked = false;
+        settings.notify = false;
+        saveSettings();
+        toast('Notifications not supported here', 'bad');
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        e.target.checked = false;
+        settings.notify = false;
+        saveSettings();
+        toast('Notifications are blocked — allow them in your browser settings', 'bad');
+        return;
+      }
+      settings.notify = true;
+      saveSettings();
+      if (Notification.permission === 'default') {
+        const p = await Notification.requestPermission().catch(() => 'denied');
+        if (p !== 'granted') {
+          e.target.checked = false;
+          settings.notify = false;
+          saveSettings();
+          toast('Permission denied', 'bad');
+          return;
+        }
+      }
+      toast('Parking alerts on', 'good');
+    } else {
+      settings.notify = false;
+      saveSettings();
+      toast('Parking alerts off');
+    }
   });
   $('#btnClear').addEventListener('click', async () => {
     if (!confirm('Erase ALL saved spots from this device? This cannot be undone.')) return;
@@ -4124,6 +4237,6 @@ input[type="range"] {
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65c7f9fca597ea4',t:'MTc5NjU3Mjc3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65c7f9fca597ea4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
