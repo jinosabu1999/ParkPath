@@ -1,5 +1,5 @@
 /* ParkPath service worker — offline app shell (zero dependencies) */
-const CACHE = 'parkpath-9c13741e';
+const CACHE = 'parkpath-95d567a6';
 const ASSETS = [
   './',
   './index.html',
