@@ -1,1 +1,80 @@
-# ParkPath
+# ParkPath 🅿️
+
+**Never forget where you parked.** One tap when you step out, a glowing compass arrow when you walk back, and a parking-meter timer that nags you before the ticket does.
+
+> 100% free · zero dependencies · no paid API, no paid library, no servers, no accounts.
+> Everything stays on your device.
+
+---
+
+## ✨ Features
+
+| | |
+|---|---|
+| **🧭 One-tap PARK** | Tap once — your GPS fix, photo, label and timer are saved in under a second. Revisit a familiar lot and it offers your old spot name ("Level 2 · Bay 42") automatically. |
+| **🔦 Compass walk-back** | A live heading-up radar: distance in huge digits, a needle that points at your car, and a heading tape like an aircraft HUD. When you're facing the car it turns **green** and beeps. |
+| **📡 Distance mode** | No compass sensor? No problem. ParkPath watches whether you're getting **closer ↘** or going the **wrong way ↗** — works even in underground garages. |
+| **⏱ Parking meter** | Set 30m/1h/2h/4h when you park. A live countdown sits on the Find screen, and when it expires you get a notification, vibration and a one-tap **+15m** snooze. |
+| **📷 Spot photo** | Snap your bay number, the level sign, or your car. Auto-compressed on-device, shown as a thumbnail on the walk-back screen. |
+| **🕘 History** | Every spot with relative time, distance from *you right now*, active/found/meter badges, notes, and one-tap **walk to it** / **share**. |
+| **📲 Share** | Prefilled WhatsApp message with coordinates + a Google Maps link (free `wa.me` deep link — great for the group park). Web Share API on mobile. |
+| **📦 Export / import** | Backup everything as a JSON file. Move between phones with no account. |
+| **📴 Offline-first** | A service worker caches the whole app. In a concrete garage with zero bars, it still works — GPS doesn't need the network. |
+| **🔒 Private** | No analytics, no telemetry, no third-party requests. Your movements are nobody's business but yours. |
+
+## 🆓 The free pledge
+
+* **No paid APIs** — GPS is the browser's; direction comes from device sensors; distance/bearing are hand-rolled haversine math. No map tiles, no geocoding, no AI calls.
+* **No paid libraries** — pure HTML + CSS + vanilla JS. Zero `node_modules`, zero build step, zero `package.json`.
+* **No hosting cost** — static files; runs on GitHub Pages, Netlify, Cloudflare Pages (all free tiers) or any `python3 -m http.server`.
+* **No ads, no accounts, no subscriptions.** Ever.
+
+## 🚀 Run it
+
+```bash
+# any static server works — e.g.
+python3 -m http.server 8000 --bind 0.0.0.0
+# then open http://localhost:8000
+```
+
+Or just deploy the folder as-is:
+
+* **GitHub Pages** → push the `parkpath/` folder, Settings → Pages → deploy from branch.
+* **Netlify** → drag-and-drop the folder at app.netlify.com/drop.
+
+> Geolocation & the compass require **HTTPS** (or `localhost`) — every free host above gives you that automatically.
+
+## 📱 Install as an app
+
+Open it in mobile Chrome/Safari → **Share → Add to Home Screen**. It installs as a standalone app (manifest included) and works fully offline after the first load.
+
+## 🧭 Browser notes
+
+* **iOS Safari** asks for motion permission the first time you tap *compass* — allow it, then hold the phone flat.
+* **Android Chrome** gives absolute compass heading out of the box; if the needle sits off, use the **calibration dial** in Settings.
+* No sensor at all? You'll be in **distance mode** (closer / wrong-way guidance) — still gets you back to the car.
+* Vibration is Android-only (iOS blocks it); notifications on iOS need the installed PWA.
+
+## 🗂 Repo layout
+
+```
+parkpath/
+├── index.html            # the whole app — markup + CSS + JS in one file
+├── sw.js                 # offline app-shell service worker
+├── manifest.webmanifest  # installable PWA
+├── icon.png              # hand-drawn icon (generated with Python/PIL)
+├── make_icon.py          # the script that drew icon.png — rerun any time
+├── LICENSE               # MIT
+└── README.md
+```
+
+> **Single-file app:** everything lives in `index.html` — open it in the repo and you can read the
+> entire project top to bottom without jumping between files. Still zero dependencies, still no build step.
+
+## 🔐 Privacy
+
+All data lives in your browser's IndexedDB (localStorage fallback). There is no backend to send it to. Clear it anytime in **Settings → Clear all data**, or export it first.
+
+## 📄 License
+
+[MIT](LICENSE) — do whatever you like, attribution appreciated.

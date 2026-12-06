@@ -1,0 +1,2486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070A10">
+<meta name="description" content="ParkPath — never forget where you parked. One-tap parking, compass walk-back, parking meter timer. 100% free, offline, private.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ParkPath">
+<title>ParkPath · Never forget where you parked</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* ============================================================
+   ParkPath — garage-HUD design system
+   zero dependencies · mobile-first · dark by design
+   ============================================================ */
+
+:root {
+  --ink: #070A10;
+  --ink2: #0B0F18;
+  --panel: #121722;
+  --panel2: #1A2130;
+  --line: #232B3D;
+  --text: #E9EDF6;
+  --dim: #8A93A8;
+  --amber: #FFB020;
+  --amber-dim: rgba(255, 176, 32, .14);
+  --green: #3DFFA0;
+  --green-dim: rgba(61, 255, 160, .14);
+  --red: #FF5A5A;
+  --blue: #5AB0FF;
+  --r: 16px;
+  --tab-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  border-inline: 1px solid rgba(255, 255, 255, .04);
+}
+
+/* ambient garage glow */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(600px 300px at 50% -80px, rgba(255, 176, 32, .10), transparent 70%),
+    radial-gradient(500px 400px at 110% 110%, rgba(90, 176, 255, .06), transparent 70%);
+}
+
+.hazard-strip {
+  position: relative;
+  z-index: 5;
+  height: 7px;
+  flex: none;
+  background: repeating-linear-gradient(45deg, var(--amber) 0 11px, var(--ink) 11px 22px);
+  opacity: .85;
+}
+
+/* ================= header ================= */
+.top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(10px + var(--safe-t)) 16px 10px;
+  flex: none;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 34px; height: 34px; }
+.brand-text { display: flex; flex-direction: column; gap: 3px; }
+.brand-text strong { font-size: 17px; letter-spacing: .04em; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.chip::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chip-ok { color: var(--green); border-color: rgba(61,255,160,.3); background: var(--green-dim); }
+.chip-warn { color: var(--amber); border-color: rgba(255,176,32,.3); background: var(--amber-dim); }
+.chip-bad { color: var(--red); border-color: rgba(255,90,90,.3); background: rgba(255,90,90,.12); }
+.chip-dim { color: var(--dim); }
+.chip-dim::before { display: none; }
+.chip-action { cursor: pointer; color: var(--amber); border-color: rgba(255,176,32,.4); }
+.chip-action::before { display: none; }
+.chip-action:active { transform: scale(.95); }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.icon-btn:hover { color: var(--amber); border-color: rgba(255,176,32,.4); }
+.icon-btn.sm { width: 32px; height: 32px; font-size: 14px; }
+
+/* ================= main / views ================= */
+#main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 16px calc(var(--tab-h) + var(--safe-b) + 24px);
+}
+
+.view { display: none; animation: fade .25s ease; }
+.view.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.tagline {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin: 14px 0 4px;
+}
+.tagline span { display: block; font-size: 13px; font-weight: 400; color: var(--dim); margin-top: 4px; letter-spacing: 0; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.section-head h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+.link {
+  background: none; border: none;
+  color: var(--amber); font-size: 13px; cursor: pointer;
+  font-family: var(--sans);
+}
+
+/* ================= PARK button ================= */
+.park-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 26px 0 30px;
+}
+.park-btn {
+  position: relative;
+  width: min(62vw, 236px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle at 50% 32%, #1B2334 0%, #0D1220 70%);
+  color: var(--amber);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 6px rgba(255, 176, 32, .07),
+    0 24px 60px rgba(0, 0, 0, .55),
+    inset 0 0 44px rgba(255, 176, 32, .10);
+  transition: transform .12s ease, box-shadow .2s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.park-btn:active { transform: scale(.955); }
+.park-btn:disabled { opacity: .6; cursor: wait; }
+
+.park-glow {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,176,32,.18), transparent 65%);
+  animation: breathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes breathe { 0%, 100% { opacity: .5; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.03); } }
+
+.park-ring {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 176, 32, .45);
+  animation: slowspin 26s linear infinite;
+  pointer-events: none;
+}
+@keyframes slowspin { to { transform: rotate(360deg); } }
+
+.park-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.park-label {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-indent: .16em;
+  color: var(--text);
+  line-height: 1;
+}
+.park-sub { font-size: 11px; color: var(--dim); letter-spacing: .06em; }
+
+.park-btn.locating .park-ring { border-color: var(--green); animation: slowspin 1.2s linear infinite; }
+.park-btn.locating .park-label { color: var(--amber); }
+
+.park-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  min-height: 18px;
+  text-align: center;
+}
+
+/* recent chips */
+.recent-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.recent-list::-webkit-scrollbar { display: none; }
+.recent-card {
+  flex: none;
+  width: 148px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--sans);
+  transition: border-color .15s;
+}
+.recent-card:active { border-color: var(--amber); }
+.recent-card .rc-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-card .rc-meta { display: block; font-size: 11px; color: var(--dim); margin-top: 3px; font-family: var(--mono); }
+
+.empty { color: var(--dim); font-size: 13px; text-align: center; padding: 18px 8px; }
+
+/* ================= FIND ================= */
+.find-empty { text-align: center; padding: 60px 20px; }
+.empty-ico { font-size: 44px; margin-bottom: 12px; }
+.find-empty p { color: var(--dim); font-size: 14px; margin-bottom: 18px; }
+.find-empty strong { color: var(--text); font-size: 16px; }
+
+.find-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 8px; }
+
+.dist {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(56px, 17vw, 76px);
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.dist-u { font-size: .38em; color: var(--dim); margin-left: 6px; letter-spacing: 0; }
+.dir { font-size: 16px; font-weight: 700; margin-top: 6px; color: var(--amber); }
+.dir.aligned { color: var(--green); }
+.dir.wrong { color: var(--red); }
+.dir.calm { color: var(--dim); font-weight: 500; font-size: 14px; }
+
+.chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+.find-photo {
+  width: 74px; height: 74px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+.find-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* heading tape */
+.tape-wrap {
+  position: relative;
+  height: 34px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+}
+.tape {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  will-change: transform;
+}
+.tape .tick {
+  position: absolute;
+  top: 6px;
+  width: 1px;
+  height: 8px;
+  background: var(--dim);
+  opacity: .6;
+}
+.tape .tick.major { height: 12px; top: 4px; opacity: 1; background: var(--text); }
+.tape .tlabel {
+  position: absolute;
+  top: 15px;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+}
+.tape .tlabel.card { color: var(--amber); font-weight: 700; }
+.tape-center {
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(255,176,32,.8);
+}
+
+/* radar */
+.radar-wrap {
+  position: relative;
+  margin: 14px auto 0;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+}
+#radar { width: 100%; height: 100%; display: block; }
+
+.find-hint {
+  position: absolute;
+  left: 50%; bottom: 4px;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  background: rgba(7,10,16,.72);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+
+/* spot mini card */
+.spot-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+.spot-mini-text { min-width: 0; }
+.spot-mini-text strong {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.spot-mini-text span { display: block; font-size: 12px; color: var(--dim); font-family: var(--mono); margin-top: 2px; }
+.spot-mini-acts { display: flex; gap: 6px; flex: none; }
+
+/* actions */
+.find-actions { display: flex; gap: 8px; margin-top: 12px; }
+.find-actions .btn { flex: 1; }
+.find-actions .btn.primary { flex: 1.5; }
+
+/* ================= BUTTONS ================= */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.btn:active { transform: scale(.96); }
+.btn.primary {
+  background: linear-gradient(180deg, #FFC24D, var(--amber));
+  border-color: transparent;
+  color: #14100A;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(255,176,32,.28);
+}
+.btn.ghost { background: var(--panel); color: var(--dim); }
+.btn.ghost:hover { color: var(--text); border-color: var(--dim); }
+.btn.danger { background: rgba(255,90,90,.12); border-color: rgba(255,90,90,.4); color: var(--red); }
+.btn.tiny { padding: 7px 11px; font-size: 12px; border-radius: 9px; font-weight: 600; }
+.btn.wide { width: 100%; }
+.btn.on { color: var(--green); border-color: rgba(61,255,160,.4); }
+
+/* ================= HISTORY ================= */
+.hist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 14px;
+}
+.hist-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.hist-tools { display: flex; gap: 6px; }
+
+.hist-list { display: flex; flex-direction: column; gap: 10px; }
+
+.hist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font-family: var(--sans);
+  transition: border-color .15s;
+}
+.hist-item:active { border-color: var(--amber); }
+.hist-item.active-spot { border-color: rgba(255,176,32,.45); background: linear-gradient(180deg, rgba(255,176,32,.06), var(--panel)); }
+
+.hist-thumb {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  flex: none;
+  background: var(--panel2);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.hist-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.hist-mid { flex: 1; min-width: 0; }
+.hist-mid strong {
+  display: block;
+  font-size: 14.5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hist-mid .hm-sub { display: block; font-size: 12px; color: var(--dim); font-family: var(--mono); margin-top: 2px; }
+.hist-mid .hm-note {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: .8;
+}
+
+.hist-right { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.hist-dist { font-family: var(--mono); font-size: 13px; color: var(--blue); font-weight: 600; }
+.badge {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.badge.active { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,176,32,.4); }
+.badge.found { background: var(--green-dim); color: var(--green); border: 1px solid rgba(61,255,160,.35); }
+.badge.meter { background: rgba(255,90,90,.12); color: var(--red); border: 1px solid rgba(255,90,90,.35); }
+
+/* ================= TABS ================= */
+.tabs {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: calc(var(--tab-h) + var(--safe-b));
+  padding: 6px 10px calc(6px + var(--safe-b));
+  display: flex;
+  gap: 6px;
+  background: rgba(11, 15, 24, .88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  z-index: 40;
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  color: var(--dim);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: color .15s, background .15s;
+}
+.tab.active { color: var(--amber); background: var(--amber-dim); }
+.tab:active { transform: scale(.95); }
+
+/* ================= OVERLAYS / SHEETS ================= */
+.overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.overlay[hidden] { display: none; }
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 10, .66);
+  backdrop-filter: blur(3px);
+  animation: fadein .2s ease;
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 22px 22px 0 0;
+  padding: 10px 18px calc(20px + var(--safe-b));
+  animation: slideup .28s cubic-bezier(.2, .9, .3, 1);
+  z-index: 1;
+}
+@keyframes slideup { from { transform: translateY(60px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+.grabber {
+  width: 40px; height: 4px;
+  background: var(--line);
+  border-radius: 999px;
+  margin: 4px auto 12px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-head h3 { font-size: 17px; font-weight: 800; }
+
+.field { display: block; margin-bottom: 12px; }
+.field span {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.field input, .field textarea {
+  width: 100%;
+  background: var(--ink2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  padding: 11px 13px;
+  resize: none;
+  outline: none;
+  transition: border-color .15s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--amber); }
+
+.photo-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.photo-prev { position: relative; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.photo-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-prev .x {
+  position: absolute;
+  top: 3px; right: 3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,.7);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.timer-row { margin-bottom: 14px; }
+.timer-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--dim);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.timer-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.timer-chips button {
+  border: 1px solid var(--line);
+  background: var(--ink2);
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.timer-chips button.sel {
+  background: var(--amber-dim);
+  border-color: rgba(255,176,32,.5);
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.coords {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  background: var(--ink2);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+
+.sheet-actions { display: flex; flex-direction: column; gap: 9px; }
+.sheet-actions-row { display: flex; gap: 9px; }
+.sheet-actions-row .btn { flex: 1; }
+
+/* settings */
+.set-group {
+  background: var(--ink2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 14px;
+  margin-bottom: 14px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.set-row:last-child { border-bottom: none; }
+.set-row.column { flex-direction: column; align-items: stretch; }
+.set-row strong { display: block; font-size: 14.5px; }
+.set-row span { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.switch { position: relative; display: inline-block; flex: none; width: 46px; height: 27px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch i {
+  position: absolute;
+  inset: 0;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: .2s;
+}
+.switch i::before {
+  content: "";
+  position: absolute;
+  width: 19px; height: 19px;
+  left: 3px; top: 3px;
+  background: var(--dim);
+  border-radius: 50%;
+  transition: .2s;
+}
+.switch input:checked + i { background: var(--amber-dim); border-color: rgba(255,176,32,.5); }
+.switch input:checked + i::before { transform: translateX(19px); background: var(--amber); }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--amber);
+  height: 28px;
+}
+.calib-val { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--amber); margin-top: -4px; }
+
+.about {
+  text-align: center;
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.7;
+  padding: 6px 0 10px;
+}
+.about strong { color: var(--text); }
+
+/* ================= celebrate + toast ================= */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(4, 6, 10, .82);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  animation: fadein .2s ease;
+}
+.celebrate[hidden] { display: none; }
+.celebrate strong { font-size: 26px; font-weight: 900; color: var(--green); letter-spacing: -.02em; }
+.celebrate .ring { stroke-dasharray: 190; stroke-dashoffset: 190; animation: draw .5s ease forwards; }
+.celebrate .tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .4s .35s ease forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 16px);
+  transform: translateX(-50%);
+  z-index: 95;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 11px 18px;
+  border-radius: 999px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  max-width: calc(100% - 40px);
+  text-align: center;
+  animation: toastin .25s ease;
+}
+.toast[hidden] { display: none; }
+.toast.good { border-color: rgba(61,255,160,.4); color: var(--green); }
+.toast.bad { border-color: rgba(255,90,90,.4); color: var(--red); }
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ================= desktop staging ================= */
+@media (min-width: 520px) {
+  body {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,.6);
+    border: 1px solid var(--line);
+  }
+  .tabs { bottom: 24px; border-radius: 0 0 24px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="ambient" aria-hidden="true"></div>
+<div class="hazard-strip" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="#2A3346" stroke-width="2" stroke-dasharray="4 5"/>
+      <circle cx="24" cy="24" r="13" fill="none" stroke="#2A3346" stroke-width="2"/>
+      <path d="M24 9 L34 34 L24 29 L14 34 Z" fill="#FFB020"/>
+      <circle cx="24" cy="24" r="3" fill="#070A10"/>
+    </svg>
+    <div class="brand-text">
+      <strong>ParkPath</strong>
+      <span id="gpsChip" class="chip chip-warn">locating…</span>
+    </div>
+  </div>
+  <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- ============ PARK ============ -->
+  <section id="viewPark" class="view active">
+    <p class="tagline">Where did I park?<br><span>One tap and it's remembered.</span></p>
+
+    <div class="park-stage">
+      <button id="btnPark" class="park-btn" aria-label="I parked here">
+        <span class="park-glow" aria-hidden="true"></span>
+        <span class="park-ring" aria-hidden="true"></span>
+        <span class="park-inner">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17v2M18 17v2M4 13l1.6-4.4A2 2 0 0 1 7.5 7h9a2 2 0 0 1 1.9 1.6L20 13M4 13h16v4H4z"/><circle cx="7.5" cy="14.5" r=".6" fill="currentColor"/><circle cx="16.5" cy="14.5" r=".6" fill="currentColor"/></svg>
+          <span class="park-label">PARK</span>
+          <span class="park-sub">tap when you step out</span>
+        </span>
+      </button>
+      <div id="parkStatus" class="park-status">waiting for GPS…</div>
+    </div>
+
+    <div class="recent">
+      <div class="section-head"><h3>Recent spots</h3><button class="link" data-goto="history">see all</button></div>
+      <div id="recentList" class="recent-list"><p class="empty">Nothing yet — your parked car will show up here.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ FIND ============ -->
+  <section id="viewFind" class="view">
+    <div id="findEmpty" class="find-empty" hidden>
+      <div class="empty-ico">🧭</div>
+      <p><strong>No active spot</strong><br>Park a car, or pick one from history to walk back to it.</p>
+      <button class="btn primary" data-goto="history">Open history</button>
+    </div>
+
+    <div id="findLive" hidden>
+      <div class="find-head">
+        <div class="readout">
+          <div class="dist"><span id="distVal">–</span><span id="distUnit" class="dist-u">m</span></div>
+          <div id="dirText" class="dir">getting fix…</div>
+          <div class="chips">
+            <span id="accChip" class="chip">± –</span>
+            <span id="modeChip" class="chip chip-dim">sensor…</span>
+            <span id="timerChip" class="chip chip-dim" hidden>⏱ –</span>
+            <button id="btnAdd15" class="chip chip-action" hidden>+15m</button>
+          </div>
+        </div>
+        <button id="findPhotoBtn" class="find-photo" hidden aria-label="Spot photo"><img id="findPhoto" alt="parked car"></button>
+      </div>
+
+      <div class="tape-wrap" id="tapeWrap" hidden><div class="tape" id="tape"></div><div class="tape-center"></div></div>
+
+      <div class="radar-wrap">
+        <canvas id="radar"></canvas>
+        <div id="findHint" class="find-hint"></div>
+      </div>
+
+      <div class="spot-mini">
+        <div class="spot-mini-text">
+          <strong id="spotName">Unnamed spot</strong>
+          <span id="spotMeta">–</span>
+        </div>
+        <div class="spot-mini-acts">
+          <button id="btnEditSpot" class="btn tiny ghost">edit</button>
+          <button id="btnShareSpot" class="btn tiny ghost">share</button>
+        </div>
+      </div>
+
+      <div class="find-actions">
+        <button id="btnCompass" class="btn ghost">🧭 compass</button>
+        <button id="btnSound" class="btn ghost">🔊 on</button>
+        <button id="btnFound" class="btn primary">✓ I found it</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="viewHistory" class="view">
+    <div class="hist-head">
+      <h2>History</h2>
+      <div class="hist-tools">
+        <button id="btnExport" class="btn tiny ghost">export</button>
+        <button id="btnImport" class="btn tiny ghost">import</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div id="histList" class="hist-list"><p class="empty">No spots yet.</p></div>
+  </section>
+
+</main>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs" aria-label="Main">
+  <button class="tab active" data-view="park">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M4 13l1.6-4.4A2 2 0 0 1 7.5 7h9a2 2 0 0 1 1.9 1.6L20 13M4 13h16v4H4z"/></svg>
+    <span>Park</span>
+  </button>
+  <button class="tab" data-view="find">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/></svg>
+    <span>Find</span>
+  </button>
+  <button class="tab" data-view="history">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+    <span>History</span>
+  </button>
+</nav>
+
+<!-- ============ SPOT SHEET ============ -->
+<div id="sheet" class="overlay" hidden>
+  <div class="backdrop" data-close="sheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle">Spot details</h3>
+      <button class="icon-btn sm" data-close="sheet" aria-label="Close">✕</button>
+    </div>
+
+    <label class="field">
+      <span>Name</span>
+      <input id="fName" type="text" maxlength="40" placeholder="Level 2 · Bay 42" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>Note</span>
+      <textarea id="fNote" rows="2" maxlength="160" placeholder="Next to the lift / red hatchback"></textarea>
+    </label>
+
+    <div class="photo-row">
+      <div id="photoPrev" class="photo-prev" hidden>
+        <img id="photoImg" alt="spot photo">
+        <button id="btnPhotoDel" class="x" aria-label="Remove photo">✕</button>
+      </div>
+      <button id="btnPhoto" class="btn ghost">📷 add photo</button>
+      <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
+    </div>
+
+    <div class="timer-row">
+      <span class="timer-label">⏱ parking meter</span>
+      <div class="timer-chips" id="timerChips">
+        <button data-min="0">off</button>
+        <button data-min="30">30m</button>
+        <button data-min="60">1h</button>
+        <button data-min="120">2h</button>
+        <button data-min="240">4h</button>
+      </div>
+    </div>
+
+    <div class="coords" id="sheetCoords">–</div>
+
+    <div class="sheet-actions">
+      <button id="btnNavigate" class="btn primary wide">🧭 walk to it</button>
+      <div class="sheet-actions-row">
+        <button id="btnSave" class="btn ghost">save</button>
+        <button id="btnShare" class="btn ghost">share</button>
+        <button id="btnDelete" class="btn danger">delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS SHEET ============ -->
+<div id="settings" class="overlay" hidden>
+  <div class="backdrop" data-close="settings"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h3 id="setTitle">Settings</h3>
+      <button class="icon-btn sm" data-close="settings" aria-label="Close">✕</button>
+    </div>
+
+    <div class="set-group">
+      <div class="set-row">
+        <div><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
+        <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <div><strong>Vibration</strong><span>haptic pings (Android)</span></div>
+        <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <div><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
+        <button id="btnNotify" class="btn tiny ghost">enable</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-row column">
+        <div class="row-top"><div><strong>Compass calibration</strong><span>spin the dial if the needle is off</span></div><button id="btnCalibReset" class="btn tiny ghost">reset</button></div>
+        <input type="range" id="setCalib" min="-180" max="180" value="0" step="1">
+        <div class="calib-val" id="calibVal">0°</div>
+      </div>
+      <div class="set-row">
+        <div><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
+        <button id="btnCompassSet" class="btn tiny ghost">enable</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-row">
+        <div><strong>Clear all data</strong><span>erase every saved spot from this device</span></div>
+        <button id="btnClear" class="btn tiny danger">clear</button>
+      </div>
+    </div>
+
+    <p class="about">
+      <strong>ParkPath</strong> · v1.0
+    </p>
+  </div>
+</div>
+
+<!-- ============ CELEBRATION + TOAST ============ -->
+<div id="celebrate" class="celebrate" hidden>
+  <svg viewBox="0 0 64 64" width="96" height="96"><circle cx="32" cy="32" r="30" fill="none" stroke="#3DFFA0" stroke-width="4" stroke-dasharray="140 140" class="ring"/><path d="M20 33 L28 41 L45 24" fill="none" stroke="#3DFFA0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="tick"/></svg>
+  <strong>Found it!</strong>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ============================================================
+   ParkPath — zero-dependency parking finder
+   One tap to remember · compass walk-back · parking meter
+   All data stays on-device (IndexedDB + localStorage fallback)
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------- utils
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const norm360 = (d) => ((d % 360) + 360) % 360;
+  const norm180 = (d) => { const x = norm360(d); return x > 180 ? x - 360 : x; };
+  const rad = (d) => (d * Math.PI) / 180;
+  const deg = (r) => (r * 180) / Math.PI;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = rad(lat2 - lat1);
+    const dLon = rad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function bearingOf(lat1, lon1, lat2, lon2) {
+    const f1 = rad(lat1), f2 = rad(lat2), dl = rad(lon2 - lon1);
+    const y = Math.sin(dl) * Math.cos(f2);
+    const x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
+    return norm360(deg(Math.atan2(y, x)));
+  }
+
+  function splitDist(m) {
+    if (!isFinite(m)) return { v: '–', u: '' };
+    if (m < 1000) return { v: m < 10 ? m.toFixed(1) : String(Math.round(m)), u: 'm' };
+    return { v: (m / 1000).toFixed(2), u: 'km' };
+  }
+
+  function relTime(t) {
+    const s = (Date.now() - t) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    if (s < 172800) return 'yesterday';
+    if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+    return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' });
+  }
+
+  function fmtTime(t) {
+    return new Date(t).toLocaleString(undefined, {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function fmtClock(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return h > 0
+      ? h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0')
+      : m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function coordStr(lat, lon) {
+    return lat.toFixed(5) + ', ' + lon.toFixed(5);
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { return false; }
+  }
+
+  // ---------------------------------------------------------- settings
+  const settings = Object.assign(
+    { sound: true, vibe: true, calib: 0 },
+    loadJSON('parkpath.settings', {})
+  );
+  const saveSettings = () => saveJSON('parkpath.settings', settings);
+
+  // ---------------------------------------------------------- storage
+  const LS_KEY = 'parkpath.spots';
+  let idb = null;
+  let lsMode = false;
+
+  function openDB() {
+    if (idb !== null) return Promise.resolve(idb || null);
+    if (!('indexedDB' in window)) { lsMode = true; idb = false; return Promise.resolve(null); }
+    return new Promise((resolve) => {
+      let req;
+      let settled = false;
+      try { req = indexedDB.open('parkpath', 1); }
+      catch (e) { lsMode = true; idb = false; return resolve(null); }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('spots')) db.createObjectStore('spots', { keyPath: 'id' });
+      };
+      req.onsuccess = () => {
+        if (settled) { try { req.result.close(); } catch (e) {} return; }
+        settled = true;
+        idb = req.result;
+        resolve(idb);
+      };
+      req.onerror = () => {
+        if (settled) return;
+        settled = true;
+        lsMode = true;
+        idb = false;
+        resolve(null);
+      };
+      setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        lsMode = true;
+        idb = false;
+        resolve(null);
+      }, 2500);
+    });
+  }
+
+  function lsAll() { return loadJSON(LS_KEY, []); }
+  function lsWrite(arr) {
+    if (saveJSON(LS_KEY, arr)) return true;
+    // quota — strip photos and retry
+    try {
+      const slim = arr.map((s) => Object.assign({}, s, { photo: null }));
+      if (saveJSON(LS_KEY, slim)) { toast('Storage full — photos dropped from old spots', 'bad'); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  async function dbAll() {
+    const db = await openDB();
+    if (!db) return lsAll();
+    return new Promise((resolve) => {
+      try {
+        const req = db.transaction('spots', 'readonly').objectStore('spots').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve(lsAll());
+      } catch (e) { resolve(lsAll()); }
+    });
+  }
+
+  async function dbPut(spot) {
+    const db = await openDB();
+    if (!db) {
+      const arr = lsAll().filter((s) => s.id !== spot.id);
+      arr.push(spot);
+      return lsWrite(arr);
+    }
+    return new Promise((resolve) => {
+      try {
+        const t = db.transaction('spots', 'readwrite');
+        t.objectStore('spots').put(spot);
+        t.oncomplete = () => resolve(true);
+        t.onerror = () => resolve(false);
+        t.onabort = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function dbDel(id) {
+    const db = await openDB();
+    if (!db) return lsWrite(lsAll().filter((s) => s.id !== id));
+    return new Promise((resolve) => {
+      try {
+        const t = db.transaction('spots', 'readwrite');
+        t.objectStore('spots').delete(id);
+        t.oncomplete = () => resolve(true);
+        t.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function dbClear() {
+    const db = await openDB();
+    if (!db) return lsWrite([]);
+    return new Promise((resolve) => {
+      try {
+        const t = db.transaction('spots', 'readwrite');
+        t.objectStore('spots').clear();
+        t.oncomplete = () => resolve(true);
+        t.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  // ---------------------------------------------------------- state
+  let spots = [];
+  let activeId = null;          // spot we are walking back to
+  let editingId = null;         // spot open in the sheet
+  let pendingPhoto = null;      // photo dataURL while sheet open
+  let pendingTimerMin = 0;      // selected timer chip while sheet open
+
+  let userPos = null;           // {lat, lon, acc, heading, speed, ts}
+  let geoWatch = null;
+  let gpsState = 'locating';    // locating | ok | bad
+
+  let heading = null;           // degrees (compass or walk)
+  let headingSrc = null;        // 'compass' | 'walk'
+  let headingTs = 0;
+  let orientBound = false;
+
+  let soundOn = settings.sound;
+  let audioCtx = null;
+  let beepClock = 0;
+  let lastAlignState = false;
+  let lastTrend = null;
+  let lastTrendAt = 0;
+  let rafId = 0;
+  let view = 'park';
+
+  // history distance buffer for trend (no-compass fallback)
+  const trail = [];
+
+  // ---------------------------------------------------------- dom
+  const els = {
+    gpsChip: $('#gpsChip'),
+    parkStatus: $('#parkStatus'),
+    btnPark: $('#btnPark'),
+    recentList: $('#recentList'),
+    histList: $('#histList'),
+    distVal: $('#distVal'),
+    distUnit: $('#distUnit'),
+    dirText: $('#dirText'),
+    accChip: $('#accChip'),
+    modeChip: $('#modeChip'),
+    timerChip: $('#timerChip'),
+    btnAdd15: $('#btnAdd15'),
+    findEmpty: $('#findEmpty'),
+    findLive: $('#findLive'),
+    findPhoto: $('#findPhoto'),
+    findPhotoBtn: $('#findPhotoBtn'),
+    radar: $('#radar'),
+    findHint: $('#findHint'),
+    tapeWrap: $('#tapeWrap'),
+    tape: $('#tape'),
+    spotName: $('#spotName'),
+    spotMeta: $('#spotMeta'),
+    btnCompass: $('#btnCompass'),
+    btnSound: $('#btnSound'),
+    btnFound: $('#btnFound'),
+    sheet: $('#sheet'),
+    settings: $('#settings'),
+    toast: $('#toast'),
+    celebrate: $('#celebrate')
+  };
+
+  // ---------------------------------------------------------- toast
+  let toastTimer = 0;
+  function toast(msg, kind) {
+    clearTimeout(toastTimer);
+    els.toast.textContent = msg;
+    els.toast.className = 'toast' + (kind ? ' ' + kind : '');
+    els.toast.hidden = false;
+    toastTimer = setTimeout(() => { els.toast.hidden = true; }, 2600);
+  }
+
+  // ---------------------------------------------------------- audio / haptics
+  function beep(freq, dur, vol) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq || 880;
+      g.gain.setValueAtTime(vol || 0.045, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.08));
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t0);
+      o.stop(t0 + (dur || 0.08) + 0.02);
+    } catch (e) {}
+  }
+
+  function vibrate(pattern) {
+    if (!settings.vibe) return;
+    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
+  }
+
+  // ---------------------------------------------------------- geolocation
+  function startGeo() {
+    if (!('geolocation' in navigator)) {
+      gpsState = 'bad';
+      updateGpsChip();
+      els.parkStatus.textContent = 'geolocation unavailable in this browser';
+      return;
+    }
+    geoWatch = navigator.geolocation.watchPosition(
+      onGeo,
+      onGeoErr,
+      { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 }
+    );
+  }
+
+  function onGeo(p) {
+    userPos = {
+      lat: p.coords.latitude,
+      lon: p.coords.longitude,
+      acc: p.coords.accuracy,
+      speed: p.coords.speed,
+      ts: Date.now()
+    };
+    if (p.coords.heading != null && isFinite(p.coords.heading) && (p.coords.speed || 0) > 0.6) {
+      heading = norm360(p.coords.heading); // GPS heading is already true-north — no sensor calib
+      headingSrc = 'walk';
+      headingTs = Date.now();
+    }
+    gpsState = p.coords.accuracy <= 35 ? 'ok' : 'locating';
+    updateGpsChip();
+    if (view === 'park') {
+      els.parkStatus.textContent = p.coords.accuracy <= 35
+        ? 'fix ±' + Math.round(p.coords.accuracy) + 'm · ready'
+        : 'weak fix ±' + Math.round(p.coords.accuracy) + 'm · hold on…';
+    }
+    // trail for wrong-way detection
+    trail.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
+    while (trail.length > 2 && Date.now() - trail[0].t > 12000) trail.shift();
+  }
+
+  function onGeoErr(err) {
+    gpsState = 'bad';
+    updateGpsChip();
+    if (view === 'park') {
+      els.parkStatus.textContent =
+        err.code === 1 ? 'location blocked — enable it in browser settings'
+        : err.code === 3 ? 'GPS timeout — try again outside'
+        : 'no location signal';
+    }
+  }
+
+  function updateGpsChip() {
+    const c = els.gpsChip;
+    c.className = 'chip ' + (gpsState === 'ok' ? 'chip-ok' : gpsState === 'bad' ? 'chip-bad' : 'chip-warn');
+    c.textContent =
+      gpsState === 'ok' && userPos ? 'gps ±' + Math.round(userPos.acc) + 'm'
+      : gpsState === 'bad' ? 'no gps'
+      : 'locating…';
+  }
+
+  function getCurrentFix(timeout) {
+    return new Promise((resolve, reject) => {
+      if (!('geolocation' in navigator)) return reject(new Error('no geo'));
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve(p),
+        (e) => reject(e),
+        { enableHighAccuracy: true, timeout: timeout || 10000, maximumAge: 3000 }
+      );
+    });
+  }
+
+  // ---------------------------------------------------------- compass
+  async function enableCompass() {
+    try {
+      const DOE = window.DeviceOrientationEvent;
+      if (!DOE) throw new Error('no sensor');
+      if (typeof DOE.requestPermission === 'function') {
+        const res = await DOE.requestPermission();
+        if (res !== 'granted') throw new Error('denied');
+      }
+      if (!orientBound) {
+        window.addEventListener('deviceorientation', onOrient, true);
+        window.addEventListener('deviceorientationabsolute', onOrient, true);
+        orientBound = true;
+      }
+      toast('Compass enabled — hold your phone flat', 'good');
+      updateCompassUI();
+      return true;
+    } catch (e) {
+      toast(e.message === 'denied' ? 'Compass permission denied' : 'No compass sensor on this device', 'bad');
+      updateCompassUI();
+      return false;
+    }
+  }
+
+  function onOrient(e) {
+    let h = null;
+    if (e.webkitCompassHeading != null && !isNaN(e.webkitCompassHeading)) {
+      h = e.webkitCompassHeading;                       // iOS: degrees from north
+    } else if (e.absolute && e.alpha != null && !isNaN(e.alpha)) {
+      h = (360 - e.alpha) % 360;                        // Android absolute
+    }
+    if (h == null) return;
+    heading = norm360(h + settings.calib);
+    headingSrc = 'compass';
+    headingTs = Date.now();
+  }
+
+  function compassFresh() {
+    return headingSrc === 'compass' && Date.now() - headingTs < 4000;
+  }
+
+  function updateCompassUI() {
+    const on = compassFresh();
+    const sensorKnown = orientBound || (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function');
+    els.btnCompass.classList.toggle('on', on);
+    els.btnCompass.textContent = on ? '🧭 live' : '🧭 compass';
+    const stateEl = $('#compassState');
+    if (stateEl) {
+      stateEl.textContent = on ? 'live · ' + headingSrc + ' heading'
+        : orientBound ? 'listening…'
+        : sensorKnown ? 'not enabled' : 'no sensor on this device';
+    }
+    const setBtn = $('#btnCompassSet');
+    if (setBtn) setBtn.disabled = orientBound;
+  }
+
+  // ---------------------------------------------------------- spots
+  function activeSpot() {
+    return spots.find((s) => s.id === activeId) || null;
+  }
+
+  function sortedSpots() {
+    return spots.slice().sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  async function saveSpot(spot) {
+    await dbPut(spot);
+    const i = spots.findIndex((s) => s.id === spot.id);
+    if (i >= 0) spots[i] = spot; else spots.push(spot);
+    renderAll();
+  }
+
+  function nearestOldSpot(lat, lon, maxM) {
+    let best = null, bestD = Infinity;
+    for (const s of spots) {
+      const d = haversine(lat, lon, s.lat, s.lon);
+      if (d < bestD) { bestD = d; best = s; }
+    }
+    return bestD <= (maxM || 90) ? best : null;
+  }
+
+  // ---------------------------------------------------------- park flow
+  async function parkNow() {
+    const btn = els.btnPark;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('locating');
+    els.parkStatus.textContent = 'getting GPS fix…';
+    beep(660, 0.06, 0.03);
+
+    let fix;
+    try {
+      fix = await getCurrentFix(12000);
+    } catch (e) {
+      btn.disabled = false;
+      btn.classList.remove('locating');
+      els.parkStatus.textContent =
+        e && e.code === 1 ? 'location blocked — enable location for this site'
+        : 'could not get a fix — try again';
+      toast('Need your location to remember the spot', 'bad');
+      vibrate([60, 40, 60]);
+      return;
+    }
+
+    const now = Date.now();
+    const old = nearestOldSpot(fix.coords.latitude, fix.coords.longitude, 90);
+    const spot = {
+      id: uid(),
+      lat: fix.coords.latitude,
+      lon: fix.coords.longitude,
+      acc: fix.coords.accuracy,
+      createdAt: now,
+      foundAt: null,
+      name: old && old.name ? old.name : '',
+      note: '',
+      photo: null,
+      timerEndsAt: null,
+      place: old && old.name ? old.name : ''
+    };
+
+    btn.disabled = false;
+    btn.classList.remove('locating');
+    beep(980, 0.1, 0.05);
+    vibrate(50);
+    els.parkStatus.textContent = 'saved ✓ ±' + Math.round(spot.acc) + 'm';
+
+    activeId = spot.id;
+    await saveSpot(spot);
+    openSheet(spot.id, true);
+    switchView('find');
+    toast(old && old.name ? 'Parked at “' + old.name + '” again' : 'Spot saved', 'good');
+  }
+
+  // ---------------------------------------------------------- find loop
+  function startLoop() {
+    if (rafId) return;
+    const tick = () => {
+      rafId = requestAnimationFrame(tick);
+      if (view !== 'find') return;
+      updateFind();
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+  function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  function currentHeading() {
+    if (compassFresh() || (headingSrc === 'compass' && Date.now() - headingTs < 8000)) return heading;
+    if (headingSrc === 'walk' && Date.now() - headingTs < 8000) return heading;
+    return null;
+  }
+
+  function updateFind() {
+    const spot = activeSpot();
+    if (!spot) {
+      els.findEmpty.hidden = false;
+      els.findLive.hidden = true;
+      return;
+    }
+    els.findEmpty.hidden = true;
+    els.findLive.hidden = false;
+
+    const hdg = currentHeading();
+    const now = Date.now();
+
+    // ---- distance / bearing
+    let dist = null, brg = null;
+    if (userPos) {
+      dist = haversine(userPos.lat, userPos.lon, spot.lat, spot.lon);
+      brg = bearingOf(userPos.lat, userPos.lon, spot.lat, spot.lon);
+      const dd = splitDist(dist);
+      els.distVal.textContent = dd.v;
+      els.distUnit.textContent = dd.u;
+      els.accChip.textContent = '±' + Math.round(userPos.acc) + 'm';
+    } else {
+      els.distVal.textContent = '–';
+      els.distUnit.textContent = '';
+      els.accChip.textContent = '± –';
+    }
+
+    // ---- direction text
+    els.dirText.className = 'dir';
+    if (dist == null) {
+      els.dirText.textContent = 'waiting for GPS…';
+      els.dirText.classList.add('calm');
+    } else if (dist <= 6) {
+      els.dirText.textContent = 'You’re here — look around 🎉';
+      els.dirText.classList.add('aligned');
+    } else if (hdg != null) {
+      const diff = norm180(brg - hdg);
+      const a = Math.abs(diff);
+      const side = diff > 0 ? 'right' : 'left';
+      let txt;
+      if (a <= 10) txt = 'Straight ahead →';
+      else if (a <= 35) txt = 'Slightly to the ' + side;
+      else if (a <= 80) txt = 'Turn ' + side + ' ↗';
+      else if (a <= 140) txt = 'Hard ' + side + ' — swing around';
+      else txt = 'Turn around! It’s behind you';
+      els.dirText.textContent = txt;
+      if (a <= 10) els.dirText.classList.add('aligned');
+    } else {
+      // no compass → trend guidance
+      const trend = trendInfo();
+      if (trend === 'closer') {
+        els.dirText.textContent = 'Getting closer ↘ keep going';
+        els.dirText.classList.add('aligned');
+      } else if (trend === 'farther') {
+        els.dirText.textContent = 'Wrong way ↗ turn back';
+        els.dirText.classList.add('wrong');
+      } else {
+        els.dirText.textContent = 'Walk a few steps for direction';
+        els.dirText.classList.add('calm');
+      }
+    }
+
+    // ---- mode chip
+    if (hdg != null && headingSrc === 'compass') {
+      els.modeChip.textContent = 'compass';
+      els.modeChip.className = 'chip chip-ok';
+      els.tapeWrap.hidden = false;
+      positionTape(hdg);
+    } else if (hdg != null) {
+      els.modeChip.textContent = 'walk heading';
+      els.modeChip.className = 'chip chip-ok';
+      els.tapeWrap.hidden = false;
+      positionTape(hdg);
+    } else {
+      els.modeChip.textContent = 'distance mode';
+      els.modeChip.className = 'chip chip-warn';
+      els.tapeWrap.hidden = true;
+    }
+
+    // ---- timer
+    if (spot.timerEndsAt) {
+      const left = spot.timerEndsAt - now;
+      els.timerChip.hidden = false;
+      els.btnAdd15.hidden = false;
+      if (left > 0) {
+        els.timerChip.textContent = '⏱ ' + fmtClock(left);
+        els.timerChip.className = 'chip chip-warn';
+      } else {
+        els.timerChip.textContent = '⏱ expired';
+        els.timerChip.className = 'chip chip-bad';
+      }
+    } else {
+      els.timerChip.hidden = true;
+      els.btnAdd15.hidden = true;
+    }
+
+    // ---- photo / mini card
+    if (spot.photo) {
+      els.findPhotoBtn.hidden = false;
+      if (els.findPhoto.getAttribute('src') !== spot.photo) els.findPhoto.src = spot.photo;
+    } else {
+      els.findPhotoBtn.hidden = true;
+    }
+    els.spotName.textContent = spot.name || 'Unnamed spot';
+    const when = new Date(spot.createdAt);
+    els.spotMeta.textContent =
+      (spot.name ? '' : 'parked ') +
+      when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
+      (spot.note ? ' · ' + spot.note : '');
+
+    // ---- hint
+    if (hdg == null) {
+      els.findHint.textContent = userPos ? 'no compass — follow the distance' : 'searching for GPS…';
+    } else if (dist != null && dist < 20) {
+      els.findHint.textContent = 'nearly there';
+    } else {
+      els.findHint.textContent = 'keep the arrow pointing up';
+    }
+
+    // ---- alignment feedback
+    if (dist != null && dist > 8 && hdg != null) {
+      const aligned = Math.abs(norm180(brg - hdg)) <= 10;
+      if (aligned && !lastAlignState) {
+        beep(1046, 0.09, 0.05);
+        vibrate([35, 50, 35]);
+        lastAlignState = true;
+        beepClock = now;
+      } else if (aligned && soundOn && now - beepClock > 1100) {
+        beep(880, 0.06, 0.035);
+        beepClock = now;
+      } else if (!aligned) {
+        lastAlignState = false;
+      }
+    } else {
+      lastAlignState = false;
+    }
+
+    // ---- wrong-way vibe in distance mode
+    if (hdg == null && dist != null && dist > 30) {
+      const t = trendInfo();
+      if (t && t !== lastTrend && now - lastTrendAt > 4000) {
+        if (t === 'farther') { vibrate([70, 40, 70]); lastTrendAt = now; }
+        if (t === 'closer') lastTrendAt = now;
+        lastTrend = t;
+      } else if (t === 'steady') lastTrend = null;
+    }
+
+    drawRadar(dist, brg, hdg, spot);
+  }
+
+  function trendInfo() {
+    if (trail.length < 3) return 'steady';
+    const now = Date.now();
+    const recent = trail.filter((p) => now - p.t < 10000);
+    if (recent.length < 3) return 'steady';
+    const first = recent[0], last = recent[recent.length - 1];
+    const d = haversine(first.lat, first.lon, last.lat, last.lon);
+    const dt = (last.t - first.t) / 1000;
+    if (dt < 2) return 'steady';
+    const v = d / dt;
+    if (v < 0.12) return 'steady';
+    // did the *user* move toward the target?
+    const spot = activeSpot();
+    if (!spot) return 'steady';
+    const dStart = haversine(recent[0].lat, recent[0].lon, spot.lat, spot.lon);
+    const dEnd = haversine(last.lat, last.lon, spot.lat, spot.lon);
+    if (Math.abs(dEnd - dStart) < 4) return 'steady';
+    return dEnd < dStart ? 'closer' : 'farther';
+  }
+
+  // ---------------------------------------------------------- radar
+  function niceScale(d) {
+    const steps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+    for (const s of steps) if (d * 1.15 <= s) return s;
+    return Math.ceil(d / 1000) * 1000;
+  }
+
+  function drawRadar(dist, brg, hdg, spot) {
+    const cv = els.radar;
+    const rect = cv.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.round(rect.width * dpr);
+    if (cv.width !== W) { cv.width = W; cv.height = W; }
+    const ctx = cv.getContext('2d');
+    const S = W;
+    const cx = S / 2, cy = S / 2;
+    const R = S / 2 - 14 * dpr;
+
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    const lineC = 'rgba(35,43,61,.9)';
+    const dimC = '#8A93A8';
+
+    // rings
+    ctx.strokeStyle = lineC;
+    ctx.lineWidth = 1.2 * dpr;
+    for (let i = 1; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, (R * i) / 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // dashed outer
+    ctx.setLineDash([4 * dpr, 6 * dpr]);
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // crosshair
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-R, 0); ctx.lineTo(R, 0);
+    ctx.moveTo(0, -R); ctx.lineTo(0, R);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const ang = (deg0) => rad(deg0);
+    const px = (a, r) => [Math.sin(a) * r, -Math.cos(a) * r];
+
+    // north marker (heading-up when we know heading, north-up otherwise)
+    const ref = hdg != null ? hdg : 0;
+    const nA = ang(norm180(0 - ref));
+    const [nx, ny] = px(nA, R - 2 * dpr);
+    ctx.fillStyle = dimC;
+    ctx.font = '700 ' + 11 * dpr + 'px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', nx, ny);
+
+    // cardinal ticks rotate with reference
+    if (hdg != null) {
+      for (let c = 0; c < 4; c++) {
+        const a = ang(norm180(c * 90 - ref));
+        const [tx, ty] = px(a, R - 10 * dpr);
+        ctx.fillStyle = 'rgba(138,147,168,.7)';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 1.6 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // scale label
+    if (dist != null && isFinite(dist)) {
+      const sc = niceScale(dist);
+      ctx.fillStyle = 'rgba(138,147,168,.75)';
+      ctx.font = '600 ' + 9 * dpr + 'px ui-monospace, monospace';
+      ctx.fillText('ring ' + (sc >= 1000 ? (sc / 1000) + 'km' : sc + 'm'), 0, R - 20 * dpr);
+    }
+
+    // target + needle
+    if (dist != null && brg != null) {
+      const sc = niceScale(dist);
+      const rT = Math.min(R - 16 * dpr, (dist / sc) * R);
+      const a = ang(norm180(brg - ref));
+      const [tx, ty] = px(a, rT);
+      const aligned = hdg != null && Math.abs(norm180(brg - hdg)) <= 10;
+      const col = aligned ? '#3DFFA0' : '#FFB020';
+
+      // needle
+      if (hdg != null) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3 * dpr;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10 * dpr;
+        ctx.beginPath();
+        const [ex, ey] = px(a, Math.max(rT, 34 * dpr));
+        ctx.moveTo(Math.sin(a) * 20 * dpr, -Math.cos(a) * 20 * dpr);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        // arrowhead triangle at the tip
+        const head = 11 * dpr;
+        const tipX = ex, tipY = ey;
+        const back1 = a + Math.PI - 0.5;
+        const back2 = a + Math.PI + 0.5;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX + Math.sin(back1) * head, tipY - Math.cos(back1) * head);
+        ctx.lineTo(tipX + Math.sin(back2) * head, tipY - Math.cos(back2) * head);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // target dot (pulsing)
+      const pulse = 1 + 0.18 * Math.sin(Date.now() / 280);
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 14 * dpr;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6 * dpr * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(7,10,16,.9)';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.stroke();
+    }
+
+    // user dot
+    const t = (Date.now() % 2000) / 2000;
+    ctx.strokeStyle = 'rgba(90,176,255,' + (0.5 * (1 - t)) + ')';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath();
+    ctx.arc(0, 0, 6 * dpr + t * 16 * dpr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#5AB0FF';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5 * dpr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#070A10';
+    ctx.lineWidth = 2 * dpr;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------- heading tape
+  function buildTape() {
+    const ppd = 4; // px per degree
+    const off = 90; // tape starts at -90° so low headings never run off the left edge
+    const frag = document.createDocumentFragment();
+    for (let d = -90; d <= 810; d += 15) {
+      const major = norm360(d) % 45 === 0;
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (major ? ' major' : '');
+      tick.style.left = (d + off) * ppd + 'px';
+      frag.appendChild(tick);
+      if (major) {
+        const lbl = document.createElement('div');
+        lbl.className = 'tlabel';
+        const card = norm360(d) % 90 === 0;
+        if (card) lbl.classList.add('card');
+        lbl.textContent = card ? ['N', 'E', 'S', 'W'][(norm360(d) / 90) % 4] : String(norm360(d));
+        lbl.style.left = (d + off) * ppd + 'px';
+        frag.appendChild(lbl);
+      }
+    }
+    els.tape.style.width = 900 * ppd + 'px';
+    els.tape.appendChild(frag);
+  }
+
+  function positionTape(hdg) {
+    const ppd = 4;
+    const w = els.tapeWrap.clientWidth;
+    const x = w / 2 - (norm360(hdg) + 90) * ppd;
+    els.tape.style.transform = 'translateX(' + x + 'px)';
+  }
+
+  // ---------------------------------------------------------- render
+  function renderAll() {
+    renderRecent();
+    renderHistory();
+  }
+
+  let recentSig = '';
+
+  function renderRecent() {
+    const list = sortedSpots().slice(0, 5);
+    if (!list.length) {
+      if (recentSig !== 'empty') {
+        recentSig = 'empty';
+        els.recentList.innerHTML = '<p class="empty">Nothing yet — your parked car will show up here.</p>';
+      }
+      return;
+    }
+    const sig = list.map((s) => s.id + '|' + relTime(s.createdAt) + '|' + (s.name || '')).join(';') +
+      (userPos ? '|' + Math.round(userPos.lat * 2000) + ',' + Math.round(userPos.lon * 2000) : '');
+    if (sig === recentSig) return;
+    recentSig = sig;
+    els.recentList.innerHTML = list.map((s) => {
+      const d = userPos ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
+      const dd = d != null ? splitDist(d) : null;
+      return '<button class="recent-card" data-id="' + s.id + '">' +
+        '<span class="rc-name">' + esc(s.name || '📍 Unnamed spot') + '</span>' +
+        '<span class="rc-meta">' + relTime(s.createdAt) + (dd ? ' · ' + dd.v + dd.u : '') + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  let histSig = '';
+
+  function renderHistory() {
+    const list = sortedSpots();
+    if (!list.length) {
+      if (histSig !== 'empty') {
+        histSig = 'empty';
+        els.histList.innerHTML = '<p class="empty">No spots yet — park once and it’ll show up here.</p>';
+      }
+      return;
+    }
+    const sig = list.map((s) =>
+      s.id + '|' + s.name + '|' + (s.foundAt ? 1 : 0) + '|' + (s.timerEndsAt || 0) + '|' +
+      (s.id === activeId) + '|' + (s.photo ? 1 : 0) + '|' + (s.note || '')
+    ).join(';') + (userPos ? '|' + Math.round(userPos.lat * 500) + ',' + Math.round(userPos.lon * 500) : '');
+    if (sig === histSig) return;
+    histSig = sig;
+    els.histList.innerHTML = list.map((s) => {
+      const isActive = s.id === activeId;
+      const d = userPos ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
+      const dd = d != null ? splitDist(d) : null;
+      let badge = '';
+      if (isActive) badge = '<span class="badge active">ACTIVE</span>';
+      else if (s.foundAt) badge = '<span class="badge found">found</span>';
+      if (s.timerEndsAt && s.timerEndsAt > Date.now() && !isActive) badge += '<span class="badge meter">⏱</span>';
+
+      const thumb = s.photo
+        ? '<img src="' + s.photo + '" alt="">'
+        : (isActive ? '🚗' : '📍');
+
+      return '<button class="hist-item' + (isActive ? ' active-spot' : '') + '" data-id="' + s.id + '">' +
+        '<div class="hist-thumb">' + thumb + '</div>' +
+        '<div class="hist-mid">' +
+          '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
+          '<span class="hm-sub">' + fmtTime(s.createdAt) + (s.acc ? ' · ±' + Math.round(s.acc) + 'm' : '') + '</span>' +
+          (s.note ? '<span class="hm-note">' + esc(s.note) + '</span>' : '') +
+        '</div>' +
+        '<div class="hist-right">' +
+          (dd ? '<span class="hist-dist">' + dd.v + dd.u + '</span>' : '') +
+          badge +
+        '</div>' +
+      '</button>';
+    }).join('');
+  }
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // ---------------------------------------------------------- views
+  function switchView(name) {
+    view = name;
+    $$('.view').forEach((v) => v.classList.remove('active'));
+    $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === name));
+    const map = { park: '#viewPark', find: '#viewFind', history: '#viewHistory' };
+    $(map[name]).classList.add('active');
+    $('#main').scrollTop = 0;
+
+    if (name === 'find') {
+      renderFind();
+      startLoop();
+      requestWakeLock();
+    } else {
+      stopLoop();
+      releaseWakeLock();
+    }
+    if (name === 'history') renderHistory();
+    if (name === 'park') renderRecent();
+  }
+
+  function renderFind() {
+    if (!activeSpot()) {
+      els.findEmpty.hidden = false;
+      els.findLive.hidden = true;
+    } else {
+      els.findEmpty.hidden = true;
+      els.findLive.hidden = false;
+      updateCompassUI();
+    }
+  }
+
+  // ---------------------------------------------------------- found
+  async function foundIt() {
+    const spot = activeSpot();
+    if (!spot) return;
+    spot.foundAt = Date.now();
+    await saveSpot(spot);
+    activeId = null;
+    beep(784, 0.1, 0.06);
+    setTimeout(() => beep(1046, 0.14, 0.06), 120);
+    setTimeout(() => beep(1318, 0.2, 0.06), 260);
+    vibrate([50, 60, 50, 60, 90]);
+
+    els.celebrate.hidden = false;
+    setTimeout(() => { els.celebrate.hidden = true; }, 1500);
+    setTimeout(() => { switchView('park'); }, 900);
+    toast('Car found — spot closed', 'good');
+  }
+
+  // ---------------------------------------------------------- sheet
+  function openSheet(id, isNew) {
+    const s = spots.find((x) => x.id === id);
+    if (!s) return;
+    editingId = id;
+    $('#sheetTitle').textContent = isNew ? 'Park saved!' : 'Spot details';
+    $('#fName').value = s.name || '';
+    $('#fNote').value = s.note || '';
+    pendingPhoto = s.photo || null;
+    pendingTimerMin = 0;
+    renderPhotoPrev();
+    syncTimerChips(s.timerEndsAt && s.timerEndsAt > Date.now() ? Math.round((s.timerEndsAt - Date.now()) / 60000) : 0);
+    $('#sheetCoords').textContent =
+      coordStr(s.lat, s.lon) + '  ·  ±' + Math.round(s.acc || 0) + 'm  ·  ' + fmtTime(s.createdAt);
+    $('#btnNavigate').hidden = s.id === activeId;
+    els.sheet.hidden = false;
+  }
+
+  function closeSheet() {
+    els.sheet.hidden = true;
+    editingId = null;
+    pendingPhoto = null;
+  }
+
+  function renderPhotoPrev() {
+    const prev = $('#photoPrev');
+    if (pendingPhoto) {
+      $('#photoImg').src = pendingPhoto;
+      prev.hidden = false;
+      $('#btnPhoto').textContent = 'change photo';
+    } else {
+      prev.hidden = true;
+      $('#btnPhoto').textContent = '📷 add photo';
+    }
+  }
+
+  function syncTimerChips(min) {
+    $$('#timerChips button').forEach((b) => {
+      b.classList.toggle('sel', Number(b.dataset.min) === min);
+    });
+    pendingTimerMin = min;
+  }
+
+  async function saveSheet() {
+    const s = spots.find((x) => x.id === editingId);
+    if (!s) return closeSheet();
+    s.name = $('#fName').value.trim();
+    s.note = $('#fNote').value.trim();
+    s.photo = pendingPhoto;
+    if (pendingTimerMin > 0) s.timerEndsAt = Date.now() + pendingTimerMin * 60000;
+    else s.timerEndsAt = null;
+    timerNotified.delete(s.id);
+    if (pendingTimerMin > 0) askNotify();
+    await saveSpot(s);
+    beep(920, 0.07, 0.04);
+    toast('Saved ✓', 'good');
+    closeSheet();
+  }
+
+  async function deleteSpot() {
+    const s = spots.find((x) => x.id === editingId);
+    if (!s) return;
+    if (!confirm('Delete this spot?')) return;
+    await dbDel(s.id);
+    spots = spots.filter((x) => x.id !== s.id);
+    if (activeId === s.id) activeId = null;
+    renderAll();
+    closeSheet();
+    toast('Spot deleted');
+    if (view === 'find') renderFind();
+  }
+
+  async function navigateTo(id) {
+    const s = spots.find((x) => x.id === id);
+    if (!s) return;
+    activeId = s.id;
+    s.foundAt = null;
+    await saveSpot(s);
+    closeSheet();
+    trail.length = 0;
+    switchView('find');
+  }
+
+  // ---------------------------------------------------------- share
+  function shareSpot(s) {
+    if (!s) return;
+    const mapsUrl = 'https://www.google.com/maps?q=' + s.lat + ',' + s.lon;
+    const text = '🚗 My car is parked' +
+      (s.name ? ' at ' + s.name : '') +
+      '\n' + coordStr(s.lat, s.lon) + '\n' + mapsUrl;
+    if (navigator.share) {
+      navigator.share({ title: 'ParkPath', text }).catch(() => {});
+      return;
+    }
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
+    let opened = false;
+    try {
+      const w = window.open(wa, '_blank', 'noopener');
+      opened = !!w;
+    } catch (e) {}
+    if (!opened && navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(
+        () => toast('Location copied — paste it anywhere', 'good'),
+        () => toast('Could not share from here', 'bad')
+      );
+    } else if (opened) {
+      toast('Opened WhatsApp with the location');
+    }
+  }
+
+  // ---------------------------------------------------------- timer / notify
+  const timerNotified = new Set();
+
+  function askNotify() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().then((p) => {
+        if (p === 'granted') toast('Parking alerts enabled', 'good');
+      }).catch(() => {});
+    }
+  }
+
+  function notify(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body, tag: 'parkpath' }); } catch (e) {}
+    }
+  }
+
+  function timerTick() {
+    const spot = activeSpot();
+    if (!spot || !spot.timerEndsAt) return;
+    if (Date.now() >= spot.timerEndsAt && !timerNotified.has(spot.id)) {
+      timerNotified.add(spot.id);
+      notify('⏱ Parking meter expired', spot.name || 'Your parking timer is up');
+      toast('Parking meter expired — tap to +15m', 'bad');
+      beep(600, 0.15, 0.06);
+      setTimeout(() => beep(600, 0.15, 0.06), 350);
+      vibrate([120, 60, 120, 60, 120]);
+    }
+  }
+
+  // toast tap → snooze 15 min
+  els.toast.addEventListener('click', async () => {
+    const spot = activeSpot();
+    if (spot && spot.timerEndsAt && spot.timerEndsAt <= Date.now()) {
+      spot.timerEndsAt = Date.now() + 15 * 60000;
+      timerNotified.delete(spot.id);
+      await saveSpot(spot);
+      toast('+15 minutes added', 'good');
+    }
+    els.toast.hidden = true;
+  });
+
+  // ---------------------------------------------------------- photo
+  async function compressImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = url;
+      });
+      const max = 900;
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > max) {
+        const k = max / Math.max(w, h);
+        w = Math.round(w * k); h = Math.round(h * k);
+      }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0, w, h);
+      return cv.toDataURL('image/jpeg', 0.72);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // ---------------------------------------------------------- export / import
+  function exportData() {
+    const payload = { app: 'parkpath', v: 1, exportedAt: new Date().toISOString(), spots };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'parkpath-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Backup downloaded', 'good');
+  }
+
+  async function importData(file) {
+    try {
+      const txt = await file.text();
+      const data = JSON.parse(txt);
+      const arr = Array.isArray(data) ? data : data.spots;
+      if (!Array.isArray(arr)) throw new Error('bad file');
+      let n = 0;
+      for (const raw of arr) {
+        if (raw && typeof raw.lat === 'number' && typeof raw.lon === 'number') {
+          const spot = Object.assign({
+            id: uid(), createdAt: Date.now(), foundAt: null,
+            name: '', note: '', photo: null, timerEndsAt: null, acc: 0
+          }, raw);
+          if (!spots.some((s) => s.id === spot.id)) {
+            await saveSpot(spot);
+            n++;
+          }
+        }
+      }
+      toast(n + ' spot' + (n === 1 ? '' : 's') + ' imported', 'good');
+      renderAll();
+    } catch (e) {
+      toast('That file doesn’t look like a ParkPath backup', 'bad');
+    }
+  }
+
+  // ---------------------------------------------------------- wake lock
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && view === 'find') requestWakeLock();
+  });
+
+  // ---------------------------------------------------------- events
+  // tabs
+  $$('.tab').forEach((t) => t.addEventListener('click', () => switchView(t.dataset.view)));
+  $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
+
+  // park
+  els.btnPark.addEventListener('click', parkNow);
+
+  // recent + history delegation
+  els.recentList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]');
+    if (b) openSheet(b.dataset.id, false);
+  });
+  els.histList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]');
+    if (b) openSheet(b.dataset.id, false);
+  });
+
+  // find actions
+  els.btnFound.addEventListener('click', foundIt);
+  els.btnCompass.addEventListener('click', enableCompass);
+  els.btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    settings.sound = soundOn;
+    saveSettings();
+    $('#setSound').checked = soundOn;
+    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    els.btnSound.classList.toggle('on', soundOn);
+    if (soundOn) beep(880, 0.08, 0.05);
+    toast(soundOn ? 'Compass sound on' : 'Compass sound off');
+  });
+  $('#btnEditSpot').addEventListener('click', () => { if (activeId) openSheet(activeId, false); });
+  $('#btnShareSpot').addEventListener('click', () => shareSpot(activeSpot()));
+  els.findPhotoBtn.addEventListener('click', () => { if (activeId) openSheet(activeId, false); });
+  els.btnAdd15.addEventListener('click', async () => {
+    const s = activeSpot();
+    if (!s) return;
+    s.timerEndsAt = Math.max(Date.now(), s.timerEndsAt || 0) + 15 * 60000;
+    timerNotified.delete(s.id);
+    await saveSpot(s);
+    toast('+15 minutes', 'good');
+  });
+
+  // sheet
+  $$('[data-close="sheet"]').forEach((b) => b.addEventListener('click', closeSheet));
+  $('#btnSave').addEventListener('click', saveSheet);
+  $('#btnDelete').addEventListener('click', deleteSpot);
+  $('#btnShare').addEventListener('click', () => {
+    const s = spots.find((x) => x.id === editingId);
+    if (s) shareSpot(s);
+  });
+  $('#btnNavigate').addEventListener('click', () => navigateTo(editingId));
+  $('#btnPhoto').addEventListener('click', () => $('#filePhoto').click());
+  $('#filePhoto').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      pendingPhoto = await compressImage(f);
+      renderPhotoPrev();
+    } catch (err) {
+      toast('Could not read that photo', 'bad');
+    }
+    e.target.value = '';
+  });
+  $('#btnPhotoDel').addEventListener('click', () => {
+    pendingPhoto = null;
+    renderPhotoPrev();
+  });
+  $$('#timerChips button').forEach((b) => {
+    b.addEventListener('click', () => syncTimerChips(Number(b.dataset.min)));
+  });
+
+  // settings
+  $('#btnSettings').addEventListener('click', () => {
+    $('#setSound').checked = soundOn;
+    $('#setVibe').checked = settings.vibe;
+    $('#setCalib').value = settings.calib;
+    $('#calibVal').textContent = settings.calib + '°';
+    if ('Notification' in window && Notification.permission === 'granted') {
+      $('#btnNotify').textContent = 'enabled';
+      $('#btnNotify').classList.add('on');
+    }
+    updateCompassUI();
+    els.settings.hidden = false;
+  });
+  $$('[data-close="settings"]').forEach((b) => b.addEventListener('click', () => { els.settings.hidden = true; }));
+
+  $('#setSound').addEventListener('change', (e) => {
+    soundOn = e.target.checked;
+    settings.sound = soundOn;
+    saveSettings();
+    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    els.btnSound.classList.toggle('on', soundOn);
+    if (soundOn) beep(880, 0.08, 0.05);
+  });
+  $('#setVibe').addEventListener('change', (e) => {
+    settings.vibe = e.target.checked;
+    saveSettings();
+    if (settings.vibe) vibrate(40);
+  });
+  $('#setCalib').addEventListener('input', (e) => {
+    settings.calib = Number(e.target.value);
+    $('#calibVal').textContent = settings.calib + '°';
+    saveSettings();
+  });
+  $('#btnCalibReset').addEventListener('click', () => {
+    settings.calib = 0;
+    $('#setCalib').value = 0;
+    $('#calibVal').textContent = '0°';
+    saveSettings();
+    toast('Calibration reset');
+  });
+  $('#btnCompassSet').addEventListener('click', enableCompass);
+  $('#btnNotify').addEventListener('click', async () => {
+    if (!('Notification' in window)) { toast('Notifications not supported here', 'bad'); return; }
+    const p = await Notification.requestPermission();
+    if (p === 'granted') {
+      $('#btnNotify').textContent = 'enabled';
+      $('#btnNotify').classList.add('on');
+      toast('Parking alerts enabled', 'good');
+    } else toast('Permission denied', 'bad');
+  });
+  $('#btnClear').addEventListener('click', async () => {
+    if (!confirm('Erase ALL saved spots from this device? This cannot be undone.')) return;
+    await dbClear();
+    spots = [];
+    activeId = null;
+    renderAll();
+    els.settings.hidden = true;
+    switchView('park');
+    toast('All data cleared');
+  });
+
+  // history tools
+  $('#btnExport').addEventListener('click', exportData);
+  $('#btnImport').addEventListener('click', () => $('#fileImport').click());
+  $('#fileImport').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importData(f);
+    e.target.value = '';
+  });
+
+  // keyboard: esc closes sheets
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!els.sheet.hidden) closeSheet();
+      else if (!els.settings.hidden) els.settings.hidden = true;
+    }
+  });
+
+  // resize → redraw radar
+  window.addEventListener('resize', () => {
+    if (view === 'find') updateFind();
+  });
+
+  // ---------------------------------------------------------- boot
+  async function boot() {
+    buildTape();
+    spots = await dbAll();
+    // auto-resume only a recent forgotten spot (parked < 18h ago, never marked found)
+    const open = sortedSpots().find((s) => !s.foundAt);
+    activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
+
+    startGeo();
+    renderAll();
+    switchView('park');
+    updateCompassUI();
+
+    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    els.btnSound.classList.toggle('on', soundOn);
+
+    setInterval(() => {
+      timerTick();
+      if (view === 'park') renderRecent();
+    }, 1000);
+
+    // refresh history distances occasionally
+    setInterval(() => { if (view === 'history') renderHistory(); }, 8000);
+
+    // offline shell
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  boot();
+})();
+
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
