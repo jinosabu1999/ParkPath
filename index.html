@@ -976,9 +976,48 @@ body {
   word-break: break-all;
 }
 
-.sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+.sheet-actions { display: flex; flex-direction: column; gap: 12px; }
 .sheet-actions-row { display: flex; gap: 10px; }
 .sheet-actions-row .btn { flex: 1; }
+
+/* hero save + action dock */
+.btn.hero {
+  font-size: 18.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 19px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #FFC85C 0%, var(--amber) 55%, #F59E0B 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #191104;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 10px rgba(0, 0, 0, 0.16), 0 16px 40px rgba(255, 176, 32, 0.40);
+}
+.btn.hero:active { transform: scale(0.975); }
+
+.dock { display: flex; gap: 9px; }
+.dock-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 11px 4px 9px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--spec);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.13s var(--spring), border-color 0.15s;
+}
+.dock-btn:active { transform: scale(0.93); }
+.dock-btn .ic { font-size: 19px; line-height: 1; }
+.dock-btn.danger { color: var(--red); border-color: rgba(255, 90, 90, 0.35); background: var(--red-soft); }
 
 /* ---- parking ticket ---- */
 .ticket-head {
@@ -1447,11 +1486,12 @@ input[type="range"] {
     <div class="perf" aria-hidden="true"></div>
 
     <div class="sheet-actions">
-      <button id="btnNavigate" class="btn primary wide">🧭 walk to it</button>
-      <div class="sheet-actions-row">
-        <button id="btnSave" class="btn ghost">save</button>
-        <button id="btnShare" class="btn ghost">share</button>
-        <button id="btnDelete" class="btn danger">delete</button>
+      <button id="btnSave" class="btn hero wide">✓ save spot</button>
+      <div class="dock">
+        <button id="btnNavigate" class="dock-btn"><span class="ic">🧭</span><span>walk</span></button>
+        <button id="btnShare" class="dock-btn"><span class="ic">📤</span><span>share</span></button>
+        <button id="btnExportImg" class="dock-btn"><span class="ic">🖼️</span><span>image</span></button>
+        <button id="btnDelete" class="dock-btn danger"><span class="ic">🗑️</span><span>delete</span></button>
       </div>
     </div>
   </div>
@@ -1475,6 +1515,14 @@ input[type="range"] {
       <div class="set-row">
         <div><strong>Vibration</strong><span>haptic pings (Android)</span></div>
         <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <div><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
+        <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <div><strong>Auto-detect arrival</strong><span>celebrate when you reach the car</span></div>
+        <label class="switch"><input type="checkbox" id="setArrival" checked><i></i></label>
       </div>
       <div class="set-row">
         <div><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
@@ -1598,7 +1646,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- settings
   const settings = Object.assign(
-    { sound: true, vibe: true, calib: 0 },
+    { sound: true, vibe: true, calib: 0, voice: true, autoArrival: true },
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
@@ -1723,6 +1771,9 @@ input[type="range"] {
   let gpsState = 'locating';    // locating | ok | weak | blocked | insecure | unsupported
   let parkBusy = false;         // slide-to-park in progress
   let gpsHelpDismissed = false;
+  let lastCueSpot = null, lastCueBand = null, lastCueBucket = 0;
+  let arriveSpoke = false, arriveSince = 0;
+  let lastSpeakAt = 0, lastSpeakText = '';
 
   let heading = null;           // degrees (compass or walk)
   let headingSrc = null;        // 'compass' | 'walk'
@@ -1817,6 +1868,24 @@ input[type="range"] {
     if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
   }
 
+  // spoken guidance (Web Speech API — built into the browser, zero cost)
+  function speak(text) {
+    if (!settings.voice || !('speechSynthesis' in window) || !text) return;
+    try {
+      const now = Date.now();
+      if (text === lastSpeakText && now - lastSpeakAt < 8000) return;
+      if (now - lastSpeakAt < 1600) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      u.pitch = 1;
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
+      lastSpeakAt = now;
+      lastSpeakText = text;
+    } catch (e) {}
+  }
+
   // ---------------------------------------------------------- geolocation
   function setSlabStatus(t) {
     if (els.slabStatus) els.slabStatus.textContent = t;
@@ -1879,6 +1948,28 @@ input[type="range"] {
     // trail for wrong-way detection
     trail.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
     while (trail.length > 2 && Date.now() - trail[0].t > 12000) trail.shift();
+
+    // attach / refine the active spot's location as better fixes arrive
+    const sp = activeSpot();
+    if (sp && !sp.foundAt && sp.lat != null && !sp.imported) {
+      if (sp.locPending && userPos.acc < 5000) {
+        sp.lat = userPos.lat; sp.lon = userPos.lon; sp.acc = userPos.acc;
+        sp.locPending = false;
+        saveSpot(sp);
+        toast('Location locked ✓', 'good');
+        beep(980, 0.08, 0.05);
+      } else if (!sp.locPending && !sp.refinedAt && userPos.acc < 100 &&
+                 (sp.acc == null || userPos.acc < sp.acc / 2)) {
+        sp.lat = userPos.lat; sp.lon = userPos.lon; sp.acc = userPos.acc;
+        sp.refinedAt = Date.now();
+        saveSpot(sp);
+      }
+    } else if (sp && sp.locPending && userPos.acc < 5000) {
+      sp.lat = userPos.lat; sp.lon = userPos.lon; sp.acc = userPos.acc;
+      sp.locPending = false;
+      saveSpot(sp);
+      toast('Location locked ✓', 'good');
+    }
   }
 
   function onGeoErr(err) {
@@ -1901,9 +1992,10 @@ input[type="range"] {
   function updateGpsChip() {
     const c = els.gpsChip;
     const acc = userPos ? Math.round(userPos.acc) : null;
+    const accTxt = acc == null ? '' : (acc >= 1000 ? (acc / 1000).toFixed(1) + 'km' : acc + 'm');
     const map = {
-      ok:        ['chip-ok',   acc != null ? 'gps ±' + acc + 'm' : 'gps ready'],
-      weak:      ['chip-warn', acc != null ? '±' + acc + 'm' : 'weak gps'],
+      ok:        ['chip-ok',   acc != null ? 'gps ±' + accTxt : 'gps ready'],
+      weak:      ['chip-warn', acc != null ? '±' + accTxt : 'weak gps'],
       locating:  ['chip-warn', 'locating…'],
       blocked:   ['chip-bad',  'location blocked'],
       insecure:  ['chip-bad',  'needs https'],
@@ -2105,6 +2197,7 @@ input[type="range"] {
   function nearestOldSpot(lat, lon, maxM) {
     let best = null, bestD = Infinity;
     for (const s of spots) {
+      if (s.lat == null || s.lon == null) continue;
       const d = haversine(lat, lon, s.lat, s.lon);
       if (d < bestD) { bestD = d; best = s; }
     }
@@ -2112,40 +2205,56 @@ input[type="range"] {
   }
 
   // ---------------------------------------------------------- park flow
+  function tryFix(opts) {
+    return new Promise((resolve, reject) => {
+      if (!('geolocation' in navigator)) return reject(new Error('no geo'));
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve(p),
+        (e) => reject(e),
+        opts
+      );
+    });
+  }
+
+  // Slide → ticket, FAST: use whatever fix we already have, never block the UX.
   async function parkNow() {
     if (parkBusy) return;
     parkBusy = true;
     els.slab.classList.add('locating');
-    setSlabStatus('getting GPS fix…');
+    setSlabStatus('locking position…');
     beep(660, 0.06, 0.03);
 
-    let fix;
-    try {
-      fix = await getCurrentFix(12000);
-    } catch (e) {
-      parkBusy = false;
-      els.slab.classList.remove('locating');
-      els.slab.classList.add('shake');
-      setTimeout(() => els.slab.classList.remove('shake'), 600);
-      if (e && e.code === 1) {
-        setSlabStatus('location blocked — tap the chip up top');
-        toast('Location blocked — tap the GPS chip for help', 'bad');
-      } else {
-        setSlabStatus('no GPS fix yet — slide again');
-        toast('Still no fix — try again in a few seconds', 'bad');
-      }
-      vibrate([60, 40, 60]);
-      resetSlide();
-      return;
+    let fix = null;
+    // 1) the watch's current fix — instant, zero waiting (the screenshot case)
+    if (userPos && Date.now() - userPos.ts < 30000) {
+      fix = { coords: { latitude: userPos.lat, longitude: userPos.lon, accuracy: userPos.acc } };
     }
+    // 2) any cached fix, fast
+    if (!fix) {
+      setSlabStatus('checking cached position…');
+      fix = await tryFix({ enableHighAccuracy: false, maximumAge: 60000, timeout: 3000 }).catch(() => null);
+    }
+    // 3) short high-accuracy attempt
+    if (!fix) {
+      setSlabStatus('high-accuracy search…');
+      fix = await tryFix({ enableHighAccuracy: true, maximumAge: 5000, timeout: 6000 }).catch(() => null);
+    }
+    // 4) any previous watch position, however old
+    if (!fix && userPos) {
+      fix = { coords: { latitude: userPos.lat, longitude: userPos.lon, accuracy: userPos.acc } };
+    }
+    // 5) nothing at all → save the ticket NOW and attach location the moment it arrives
 
     const now = Date.now();
-    const old = nearestOldSpot(fix.coords.latitude, fix.coords.longitude, 90);
+    const old = fix
+      ? nearestOldSpot(fix.coords.latitude, fix.coords.longitude, 90)
+      : null;
     const spot = {
       id: uid(),
-      lat: fix.coords.latitude,
-      lon: fix.coords.longitude,
-      acc: fix.coords.accuracy,
+      lat: fix ? fix.coords.latitude : null,
+      lon: fix ? fix.coords.longitude : null,
+      acc: fix ? fix.coords.accuracy : null,
+      locPending: !fix,
       createdAt: now,
       foundAt: null,
       name: old && old.name ? old.name : '',
@@ -2155,7 +2264,8 @@ input[type="range"] {
       place: old && old.name ? old.name : ''
     };
 
-    setSlabStatus('saved ✓ ±' + Math.round(spot.acc) + 'm');
+    if (fix) setSlabStatus('saved ✓ ±' + Math.round(spot.acc || 0) + 'm');
+    else setSlabStatus('saved — GPS will lock in the background');
     beep(980, 0.1, 0.05);
     vibrate(50);
 
@@ -2166,7 +2276,10 @@ input[type="range"] {
     resetSlide();
     openSheet(spot.id, true);
     switchView('find');
-    toast(old && old.name ? 'Parked at “' + old.name + '” again' : 'Spot saved', 'good');
+    toast(fix
+      ? (old && old.name ? 'Parked at “' + old.name + '” again' : 'Spot saved')
+      : 'Spot saved — locking location in background…',
+      fix ? 'good' : undefined);
   }
 
   // ---------------------------------------------------------- find loop
@@ -2195,23 +2308,34 @@ input[type="range"] {
     if (!spot) {
       els.findEmpty.hidden = false;
       els.findLive.hidden = true;
+      arriveSince = 0;
       return;
     }
     els.findEmpty.hidden = true;
     els.findLive.hidden = false;
 
+    if (lastCueSpot !== spot.id) {
+      lastCueSpot = spot.id;
+      lastCueBand = null;
+      lastCueBucket = 0;
+      arriveSpoke = false;
+      arriveSince = 0;
+    }
+
     const hdg = currentHeading();
     const now = Date.now();
 
-    // ---- distance / bearing
+    // ---- distance / bearing (NaN-safe: a spot may still be locking location)
     let dist = null, brg = null;
-    if (userPos) {
+    if (userPos && spot.lat != null && spot.lon != null) {
       dist = haversine(userPos.lat, userPos.lon, spot.lat, spot.lon);
       brg = bearingOf(userPos.lat, userPos.lon, spot.lat, spot.lon);
+      if (!isFinite(dist) || !isFinite(brg)) { dist = null; brg = null; }
       const dd = splitDist(dist);
       els.distVal.textContent = dd.v;
       els.distUnit.textContent = dd.u;
-      els.accChip.textContent = '±' + Math.round(userPos.acc) + 'm';
+      const ua = Math.round(userPos.acc);
+      els.accChip.textContent = ua >= 1000 ? '±' + (ua / 1000).toFixed(1) + 'km' : '±' + ua + 'm';
     } else {
       els.distVal.textContent = '–';
       els.distUnit.textContent = '';
@@ -2221,7 +2345,7 @@ input[type="range"] {
     // ---- direction text
     els.dirText.className = 'dir';
     if (dist == null) {
-      els.dirText.textContent = 'waiting for GPS…';
+      els.dirText.textContent = spot.locPending ? 'locking onto your position…' : 'waiting for GPS…';
       els.dirText.classList.add('calm');
     } else if (dist <= 6) {
       els.dirText.textContent = 'You’re here — look around 🎉';
@@ -2332,10 +2456,52 @@ input[type="range"] {
     if (hdg == null && dist != null && dist > 30) {
       const t = trendInfo();
       if (t && t !== lastTrend && now - lastTrendAt > 4000) {
-        if (t === 'farther') { vibrate([70, 40, 70]); lastTrendAt = now; }
+        if (t === 'farther') { vibrate([70, 40, 70]); lastTrendAt = now; speak('Wrong way'); }
         if (t === 'closer') lastTrendAt = now;
         lastTrend = t;
       } else if (t === 'steady') lastTrend = null;
+    }
+
+    // ---- voice guidance: speak only on meaningful changes
+    if (hdg != null && dist != null && dist > 9) {
+      const diff = norm180(brg - hdg);
+      const aa = Math.abs(diff);
+      const band = aa <= 12 ? 'straight'
+        : aa <= 50 ? (diff > 0 ? 'right' : 'left')
+        : aa <= 125 ? (diff > 0 ? 'sharp right' : 'sharp left')
+        : 'behind';
+      const bucket = Math.max(10, Math.round(dist / 25) * 25);
+      if (band !== lastCueBand || bucket !== lastCueBucket) {
+        const parts = [];
+        if (band !== lastCueBand) {
+          parts.push(band === 'straight' ? 'straight ahead'
+            : band === 'right' ? 'turn right'
+            : band === 'left' ? 'turn left'
+            : band === 'sharp right' ? 'sharp right'
+            : band === 'sharp left' ? 'sharp left'
+            : 'turn around');
+        }
+        if (bucket !== lastCueBucket) parts.push(bucket + ' meters');
+        speak(parts.join(', '));
+        lastCueBand = band;
+        lastCueBucket = bucket;
+      }
+      if (dist > 14) arriveSpoke = false;
+    } else if (dist != null && dist <= 9 && !arriveSpoke) {
+      arriveSpoke = true;
+      speak('You are here');
+    }
+
+    // ---- arrival auto-detect: sit within 8 m for 12 s → found it
+    if (settings.autoArrival && dist != null && dist <= 8) {
+      if (!arriveSince) arriveSince = now;
+      if (now - arriveSince >= 12000) {
+        arriveSince = 0;
+        foundIt();
+        return;
+      }
+    } else {
+      arriveSince = 0;
     }
 
     drawRadar(dist, brg, hdg, spot);
@@ -2566,7 +2732,9 @@ input[type="range"] {
       els.activeBanner.hidden = false;
       $('#abName').textContent = a.name || 'Unnamed spot';
       let meta = '';
-      if (userPos) {
+      if (a.locPending || a.lat == null) {
+        meta = 'locking location…';
+      } else if (userPos) {
         const d = splitDist(haversine(userPos.lat, userPos.lon, a.lat, a.lon));
         meta = d.v + d.u + ' away';
       }
@@ -2613,7 +2781,7 @@ input[type="range"] {
     if (sig === recentSig) return;
     recentSig = sig;
     els.recentList.innerHTML = list.map((s) => {
-      const d = userPos ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
+      const d = (userPos && s.lat != null) ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
       const dd = d != null ? splitDist(d) : null;
       return '<button class="recent-card" data-id="' + s.id + '">' +
         '<span class="rc-name">' + esc(s.name || '📍 Unnamed spot') + '</span>' +
@@ -2641,7 +2809,7 @@ input[type="range"] {
     histSig = sig;
     els.histList.innerHTML = list.map((s) => {
       const isActive = s.id === activeId;
-      const d = userPos ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
+      const d = (userPos && s.lat != null) ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
       const dd = d != null ? splitDist(d) : null;
       let badge = '';
       if (isActive) badge = '<span class="badge active">ACTIVE</span>';
@@ -2737,8 +2905,9 @@ input[type="range"] {
     pendingTimerMin = 0;
     renderPhotoPrev();
     syncTimerChips(s.timerEndsAt && s.timerEndsAt > Date.now() ? Math.round((s.timerEndsAt - Date.now()) / 60000) : 0);
-    $('#sheetCoords').textContent =
-      coordStr(s.lat, s.lon) + '  ·  ±' + Math.round(s.acc || 0) + 'm';
+    $('#sheetCoords').textContent = s.lat != null
+      ? coordStr(s.lat, s.lon) + (s.acc != null ? '  ·  ±' + Math.round(s.acc) + 'm' : '  ·  imported pin')
+      : 'acquiring location…';
 
     // smart name suggestions from previous spots
     const names = [];
@@ -2828,6 +2997,7 @@ input[type="range"] {
   // ---------------------------------------------------------- share
   function shareSpot(s) {
     if (!s) return;
+    if (s.lat == null) { toast('Location not locked yet — one moment', 'bad'); return; }
     const mapsUrl = 'https://www.google.com/maps?q=' + s.lat + ',' + s.lon;
     const text = '🚗 My car is parked' +
       (s.name ? ' at ' + s.name : '') +
@@ -2877,6 +3047,7 @@ input[type="range"] {
       timerNotified.add(spot.id);
       notify('⏱ Parking meter expired', spot.name || 'Your parking timer is up');
       toast('Parking meter expired — tap to +15m', 'bad');
+      speak('Parking meter expired');
       beep(600, 0.15, 0.06);
       setTimeout(() => beep(600, 0.15, 0.06), 350);
       vibrate([120, 60, 120, 60, 120]);
@@ -2934,6 +3105,164 @@ input[type="range"] {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('Backup downloaded', 'good');
+  }
+
+  // ---- ticket → shareable PNG (pure canvas, zero libraries) ----
+  function rr(x, a, b, w, h, r) {
+    x.beginPath();
+    if (x.roundRect) x.roundRect(a, b, w, h, r);
+    else x.rect(a, b, w, h);
+  }
+
+  function exportTicketImage() {
+    const s = spots.find((x) => x.id === editingId);
+    if (!s) return;
+    const W = 720, H = 960, dpr = 2;
+    const cv = document.createElement('canvas');
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    const x = cv.getContext('2d');
+    if (!x) { toast('Canvas unavailable here', 'bad'); return; }
+    x.scale(dpr, dpr);
+
+    x.fillStyle = '#0A0E16';
+    x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W * 0.85, 40, 20, W * 0.85, 40, 560);
+    glow.addColorStop(0, 'rgba(255,176,32,0.22)');
+    glow.addColorStop(1, 'rgba(255,176,32,0)');
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    x.strokeStyle = 'rgba(255,255,255,0.16)';
+    x.lineWidth = 2;
+    rr(x, 26, 26, W - 52, H - 52, 30);
+    x.stroke();
+
+    x.fillStyle = '#F2F4F9';
+    x.font = '800 46px -apple-system, sans-serif';
+    x.fillText('ParkPath', 60, 118);
+    x.fillStyle = '#9AA3B8';
+    x.font = '600 19px ui-monospace, monospace';
+    x.fillText('P A R K I N G   T I C K E T', 60, 154);
+
+    x.save();
+    x.translate(W - 210, 128);
+    x.rotate(-0.12);
+    x.strokeStyle = '#FFB020';
+    x.lineWidth = 4;
+    rr(x, -78, -36, 214, 74, 10);
+    x.stroke();
+    x.fillStyle = '#FFB020';
+    x.font = '800 34px ui-monospace, monospace';
+    x.fillText('PARKED', -56, 13);
+    x.restore();
+
+    x.fillStyle = '#F2F4F9';
+    x.font = '700 40px -apple-system, sans-serif';
+    const name = s.name || 'Unnamed spot';
+    x.fillText(name.length > 22 ? name.slice(0, 21) + '…' : name, 60, 258);
+
+    x.fillStyle = '#9AA3B8';
+    x.font = '500 24px ui-monospace, monospace';
+    const lines = [
+      fmtTime(s.createdAt),
+      s.lat != null ? coordStr(s.lat, s.lon) : 'location pending…',
+      s.acc != null ? 'accuracy ±' + Math.round(s.acc) + 'm' : '',
+      s.note || ''
+    ].filter(Boolean);
+    lines.forEach((t, i) => x.fillText(String(t).slice(0, 34), 60, 316 + i * 44));
+
+    x.strokeStyle = 'rgba(255,255,255,0.28)';
+    x.setLineDash([9, 9]);
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(50, 560);
+    x.lineTo(W - 50, 560);
+    x.stroke();
+    x.setLineDash([]);
+
+    if (s.timerEndsAt) {
+      x.fillStyle = '#FFB020';
+      x.font = '800 30px ui-monospace, monospace';
+      x.fillText('⏱ METER ' + (s.timerEndsAt > Date.now()
+        ? fmtClock(s.timerEndsAt - Date.now()) + ' left'
+        : 'EXPIRED'), 60, 630);
+    } else {
+      x.fillStyle = '#9AA3B8';
+      x.font = '600 26px ui-monospace, monospace';
+      x.fillText('⏱ no meter set', 60, 630);
+    }
+
+    x.fillStyle = '#9AA3B8';
+    x.font = '500 18px ui-monospace, monospace';
+    x.fillText('jinosabu1999.github.io/ParkPath', 60, H - 76);
+    x.fillStyle = '#FFB020';
+    x.font = '700 18px ui-monospace, monospace';
+    x.fillText('never forget where you parked', 60, H - 48);
+
+    cv.toBlob(async (blob) => {
+      if (!blob) { toast('Could not render the ticket', 'bad'); return; }
+      try {
+        const file = new File([blob], 'parkpath-ticket.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Parking ticket' });
+          return;
+        }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'parking-ticket.png';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Ticket image saved', 'good');
+    }, 'image/png');
+  }
+
+  // ---- share-target import: receive pins from Google Maps / WhatsApp ----
+  function extractCoords(raw) {
+    if (!raw) return null;
+    let m = raw.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+    m = raw.match(/[?&](?:q|ll|query|center)=(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+    m = raw.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+    if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+    return null;
+  }
+
+  function handleShareTarget() {
+    let q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (!q.get('text') && !q.get('url') && !q.get('title')) return;
+    const raw = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join(' ');
+    try { history.replaceState({}, '', location.pathname + (location.hash || '')); } catch (e) {}
+    const c = extractCoords(raw);
+    if (!c) { toast('No coordinates found in that share', 'bad'); return; }
+    const firstLine = (q.get('title') || q.get('text') || '').split('\n')[0].trim();
+    const spot = {
+      id: uid(),
+      lat: c.lat,
+      lon: c.lon,
+      acc: null,
+      imported: true,
+      createdAt: Date.now(),
+      foundAt: null,
+      name: (firstLine || 'Imported pin').slice(0, 40),
+      note: 'Imported from share',
+      photo: null,
+      timerEndsAt: null,
+      place: ''
+    };
+    activeId = spot.id;
+    saveSpot(spot).then(() => {
+      openSheet(spot.id, true);
+      switchView('find');
+      toast('Spot imported from share ✓', 'good');
+      beep(980, 0.1, 0.05);
+    });
   }
 
   async function importData(file) {
@@ -3165,6 +3494,8 @@ input[type="range"] {
   $('#btnSettings').addEventListener('click', () => {
     $('#setSound').checked = soundOn;
     $('#setVibe').checked = settings.vibe;
+    $('#setVoice').checked = settings.voice !== false;
+    $('#setArrival').checked = settings.autoArrival !== false;
     $('#setCalib').value = settings.calib;
     $('#calibVal').textContent = settings.calib + '°';
     if ('Notification' in window && Notification.permission === 'granted') {
@@ -3188,6 +3519,15 @@ input[type="range"] {
     settings.vibe = e.target.checked;
     saveSettings();
     if (settings.vibe) vibrate(40);
+  });
+  $('#setVoice').addEventListener('change', (e) => {
+    settings.voice = e.target.checked;
+    saveSettings();
+    if (settings.voice) speak('Voice guidance on');
+  });
+  $('#setArrival').addEventListener('change', (e) => {
+    settings.autoArrival = e.target.checked;
+    saveSettings();
   });
   $('#setCalib').addEventListener('input', (e) => {
     settings.calib = Number(e.target.value);
@@ -3225,6 +3565,7 @@ input[type="range"] {
   // history tools
   $('#btnExport').addEventListener('click', exportData);
   $('#btnImport').addEventListener('click', () => $('#fileImport').click());
+  $('#btnExportImg').addEventListener('click', exportTicketImage);
   $('#fileImport').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     if (f) importData(f);
@@ -3276,6 +3617,7 @@ input[type="range"] {
     renderAll();
     switchView('park');
     updateCompassUI();
+    handleShareTarget();
 
     els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
     els.btnSound.classList.toggle('on', soundOn);

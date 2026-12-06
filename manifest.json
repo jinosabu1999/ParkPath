@@ -8,6 +8,11 @@
   "orientation": "portrait",
   "background_color": "#070A10",
   "theme_color": "#070A10",
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
