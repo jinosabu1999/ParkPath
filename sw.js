@@ -1,10 +1,10 @@
 /* ParkPath service worker — offline app shell (zero dependencies) */
-const CACHE = 'parkpath-v2';
+const CACHE = 'parkpath-v3';
 const ASSETS = [
   './',
   './index.html',
-  './icon.png',
-  './manifest.webmanifest'
+  './manifest.json',
+  './icon.png'
 ];
 
 self.addEventListener('install', (e) => {

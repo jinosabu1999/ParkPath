@@ -9,7 +9,7 @@
 
 ## ✨ Features
 
-| | |
+| Feature | What you get |
 |---|---|
 | **🧭 One-tap PARK** | Tap once — your GPS fix, photo, label and timer are saved in under a second. Revisit a familiar lot and it offers your old spot name ("Level 2 · Bay 42") automatically. |
 | **🔦 Compass walk-back** | A live heading-up radar: distance in huge digits, a needle that points at your car, and a heading tape like an aircraft HUD. When you're facing the car it turns **green** and beeps. |
@@ -59,12 +59,10 @@ Open it in mobile Chrome/Safari → **Share → Add to Home Screen**. It install
 
 ```
 parkpath/
-├── index.html            # the whole app — markup + CSS + JS in one file
-├── sw.js                 # offline app-shell service worker
-├── manifest.webmanifest  # installable PWA
-├── icon.png              # hand-drawn icon (generated with Python/PIL)
-├── make_icon.py          # the script that drew icon.png — rerun any time
-├── LICENSE               # MIT
+├── index.html      # the whole app — markup + CSS + JS in one file
+├── sw.js           # offline app-shell service worker
+├── manifest.json   # PWA manifest
+├── icon.png        # app icon
 └── README.md
 ```
 
@@ -74,7 +72,3 @@ parkpath/
 ## 🔐 Privacy
 
 All data lives in your browser's IndexedDB (localStorage fallback). There is no backend to send it to. Clear it anytime in **Settings → Clear all data**, or export it first.
-
-## 📄 License
-
-[MIT](LICENSE) — do whatever you like, attribution appreciated.
