@@ -1253,9 +1253,227 @@ input[type="range"] {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* ============================================================
+   v2 — ticket fit · SVG icon system · settings revamp ·
+   car profiles · large-title collapse · micro-interactions ·
+   "almost there" pulse
+   ============================================================ */
+.ico { width: 20px; height: 20px; flex: none; display: block; }
+.ico.sm { width: 15px; height: 15px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.btn .ico { width: 17px; height: 17px; }
+.icon-btn { display: grid; place-items: center; }
+
+/* --- iOS large-title collapse: header solidifies + title fades in on scroll --- */
+.nav-title {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 7px));
+  font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em;
+  opacity: var(--p, 0);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.top::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background: rgba(7, 10, 16, calc(var(--p, 0) * 0.62));
+  backdrop-filter: blur(calc(var(--p, 0) * 16px)) saturate(140%);
+  -webkit-backdrop-filter: blur(calc(var(--p, 0) * 16px)) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, calc(var(--p, 0) * 0.12));
+  pointer-events: none;
+}
+
+/* --- vehicle chip (park screen) --- */
+.car-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; margin: 0 0 10px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--spec); color: var(--text);
+  font-family: var(--sans); font-size: 13px; font-weight: 650; letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), border-color 0.15s;
+}
+.car-chip:active { transform: scale(0.95); border-color: rgba(255, 176, 32, 0.5); }
+.car-chip .cc-chev { color: var(--dim); width: 13px; height: 13px; }
+.cc-emoji { font-size: 15px; line-height: 1; }
+
+/* --- ticket sheet: compact so hero + dock are visible without scrolling --- */
+.sheet.ticket { max-height: 92dvh; padding-top: 8px; padding-bottom: calc(16px + var(--safe-b)); }
+.sheet.ticket .grabber { margin-bottom: 10px; }
+.sheet.ticket .ticket-head { margin-bottom: 2px; }
+.sheet.ticket .ticket-id h3 { font-size: 20px; }
+.sheet.ticket .ticket-meta { margin-bottom: 0; }
+.sheet.ticket .perf { margin: 11px 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.form-grid .field { margin-bottom: 0; min-width: 0; }
+.field span { margin-bottom: 5px; font-size: 12px; }
+.field input, .field textarea { padding: 11px 12px; font-size: 15px; border-radius: 13px; }
+.name-chips { margin: -2px 0 10px; }
+.photo-row.compact { margin-bottom: 12px; }
+.photo-row.compact .btn.dashed { width: 100%; height: 52px; padding: 0 14px; }
+.timer-row { margin-bottom: 12px; }
+.timer-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.timer-label .ico { color: var(--dim); }
+.timer-chips button { padding: 8px 5px; font-size: 12.5px; }
+.sheet-actions { gap: 10px; }
+.btn.hero { padding: 16px; font-size: 17.5px; gap: 9px; border-radius: 18px; }
+.btn.hero .ico { width: 19px; height: 19px; }
+.dock-btn { padding: 9px 4px 8px; gap: 4px; border-radius: 16px; }
+.dock-btn .ico { width: 20px; height: 20px; }
+.dock-btn span { font-size: 10.5px; }
+.dock-btn.danger .ico { color: var(--red); }
+
+/* --- settings revamp: section labels + icon tiles --- */
+.set-label {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--dim);
+  margin: 2px 4px 8px;
+}
+.set-group .set-row { gap: 12px; }
+.set-ico {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.set-ico .ico { width: 18px; height: 18px; }
+.tone-amber { background: rgba(255, 176, 32, 0.13); color: #FFB020; border-color: rgba(255, 176, 32, 0.30); }
+.tone-green { background: rgba(61, 255, 160, 0.10); color: #3DFFA0; border-color: rgba(61, 255, 160, 0.26); }
+.tone-blue  { background: rgba(90, 176, 255, 0.12); color: #5AB0FF; border-color: rgba(90, 176, 255, 0.30); }
+.tone-red   { background: rgba(255, 90, 90, 0.12); color: #FF6B6B; border-color: rgba(255, 90, 90, 0.30); }
+.row-text { flex: 1; min-width: 0; }
+.row-text.with-ico { display: flex; align-items: center; gap: 12px; }
+.row-text.with-ico > div { min-width: 0; }
+.set-open {
+  width: 100%;
+  border-top: none; border-left: none; border-right: none;
+  background: none; color: var(--text);
+  font-family: var(--sans); text-align: left; cursor: pointer;
+  transition: background 0.15s;
+}
+.set-open:active { background: rgba(255, 255, 255, 0.05); }
+.set-open .chev { color: var(--dim); }
+
+/* --- car picker --- */
+.car-row { cursor: pointer; }
+.car-row:active { background: rgba(255, 255, 255, 0.05); }
+.car-emoji { font-size: 21px; width: 34px; text-align: center; flex: none; line-height: 1; }
+.car-row.active .row-text strong { color: var(--amber); }
+.car-check { color: var(--amber); }
+.icon-mini {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06);
+  color: var(--dim); cursor: pointer;
+  transition: transform 0.13s var(--spring);
+}
+.icon-mini:active { transform: scale(0.9); }
+.icon-mini.danger { color: var(--red); border-color: rgba(255, 90, 90, 0.35); }
+.icon-mini .ico { width: 14px; height: 14px; }
+.car-rename-in {
+  flex: 1; min-width: 0;
+  background: var(--field); border: 1px solid rgba(255, 176, 32, 0.55);
+  border-radius: 11px; color: var(--text);
+  font-family: var(--sans); font-size: 15px; padding: 9px 11px; outline: none;
+}
+.car-add { gap: 10px; }
+.car-add > input {
+  width: 100%; background: var(--field); border: 1px solid var(--line);
+  border-radius: 12px; color: var(--text);
+  font-family: var(--sans); font-size: 15px; padding: 11px 13px; outline: none;
+}
+.emoji-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.emoji-picks button {
+  font-size: 19px; line-height: 1; padding: 7px 9px; border-radius: 11px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: transform 0.12s var(--spring), border-color 0.15s, background 0.15s;
+}
+.emoji-picks button:active { transform: scale(0.9); }
+.emoji-picks button.sel { border-color: rgba(255, 176, 32, 0.65); background: rgba(255, 176, 32, 0.16); }
+.car-add-acts { display: flex; gap: 8px; justify-content: flex-end; }
+#btnCarAddOpen { margin-top: 12px; gap: 8px; }
+
+/* --- replaced emoji spots: keep them grid-centered --- */
+.gh-ico { display: grid; place-items: center; color: var(--amber); }
+.ab-ico { display: grid; place-items: center; color: var(--amber); }
+.ab-ico .ico { width: 22px; height: 22px; }
+.empty-ico { display: grid; place-items: center; color: var(--amber); }
+
+/* --- micro-interaction pass --- */
+.chip:active, .timer-chips button:active, .tab:active,
+.recent-card:active, .hist-card:active, .name-chips button:active { transform: scale(0.95); }
+.switch:active i { transform: scale(0.94); }
+.btn.hero.saved {
+  background: linear-gradient(180deg, #8AFFD0 0%, #3DFFA0 60%, #22E08A 100%);
+  color: #053B28;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 16px 40px rgba(61, 255, 160, 0.4);
+  animation: heroPop 0.36s var(--spring);
+}
+@keyframes heroPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* --- "almost there" pulse: within 20 m of the car --- */
+#distBox { position: relative; }
+#distBox.near::before {
+  content: "";
+  position: absolute; inset: -12px -18px;
+  border-radius: 24px;
+  border: 2.5px solid rgba(255, 176, 32, 0.7);
+  box-shadow: 0 0 24px rgba(255, 176, 32, 0.35);
+  animation: nearRing 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  pointer-events: none;
+}
+#distBox.near span { color: #FFC85C; }
+@keyframes nearRing {
+  0% { transform: scale(0.94); opacity: 1; }
+  70% { transform: scale(1.06); opacity: 0; }
+  100% { transform: scale(1.06); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #distBox.near::before, .btn.hero.saved { animation: none; }
+}
 </style>
 </head>
 <body>
+
+<!-- ============ SVG ICON SPRITE (every UI icon in the app) ============ -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2.1" fill="currentColor" stroke="none"/><path d="M13.6 8.2 10 11l1.6 3.4L9.8 21M13.6 8.2l2.8 2.3.4.2M13.6 8.2 16 7.4M11.6 14.4l4.2 1.1L17 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.7 6.7M8.3 13.2l7.4 4.1"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5.5 17 4.2-4.2a1.4 1.4 0 0 1 2 0l6.2 6.2M15.5 13.5l1.6-1.6a1.4 1.4 0 0 1 2 0l1.9 1.9"/></g></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3V7M6.5 7l.9 12a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.9-12M10 11v6M14 11v6"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.8 4.8L19.5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h2.2l1.5-2.3h7.6l1.5 2.3h2.2a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-8a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13.7" r="3.3"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 2.1"/></g></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.6 1.6 0 0 0 .32 1.77l.06.06a1.94 1.94 0 1 1-2.75 2.75l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V20a1.94 1.94 0 1 1-3.88 0v-.1a1.6 1.6 0 0 0-1.04-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.94 1.94 0 1 1-2.75-2.75l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H4a1.94 1.94 0 1 1 0-3.88h.1a1.6 1.6 0 0 0 1.46-1.04 1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.94 1.94 0 1 1 2.75-2.75l.06.06a1.6 1.6 0 0 0 1.77.32H9.9a1.6 1.6 0 0 0 .97-1.47V4a1.94 1.94 0 1 1 3.88 0v.1a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a1.94 1.94 0 1 1 2.75 2.75l-.06.06a1.6 1.6 0 0 0-.32 1.77v.08a1.6 1.6 0 0 0 1.47.97H20a1.94 1.94 0 1 1 0 3.88h-.1a1.6 1.6 0 0 0-1.47.97Z"/></g></symbol>
+<symbol id="i-vibe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8.6" y="3.6" width="6.8" height="16.8" rx="2.2"/><path d="M5.2 8.6a6 6 0 0 0 0 6.8M2.4 6.2a10 10 0 0 0 0 11.6M18.8 8.6a6 6 0 0 1 0 6.8M21.6 6.2a10 10 0 0 1 0 11.6"/></g></symbol>
+<symbol id="i-voice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.6v4.8h3.1l4.6 3.9V5.7L7.6 9.6H4.5Z"/><path d="M15.9 9.2a4.2 4.2 0 0 1 0 5.6M18.5 6.8a8 8 0 0 1 0 10.4"/></g></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11.5a7 7 0 1 0-14 0C5 15.5 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.7"/></g></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.2 15.4V10.5a6.2 6.2 0 1 0-12.4 0v4.9L4.2 18h15.6l-1.6-2.6Z"/><path d="M10 20.6a2.4 2.4 0 0 0 4 0"/></g></symbol>
+<symbol id="i-comp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m14.8 9.2-1.7 4.3-4.3 1.7 1.7-4.3 4.3-1.7Z"/></g></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.6v4.8h3.1l4.6 3.9V5.7L7.6 9.6H4.5Z"/><path d="M15.9 9.2a4.2 4.2 0 0 1 0 5.6"/></g></symbol>
+<symbol id="i-dial" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.2 15.4a8.4 8.4 0 1 1 15.6 0"/><path d="m12 12 3.8-3.2"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></g></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6.2" rx="7.4" ry="2.9"/><path d="M4.6 6.2v11.6c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9V6.2M4.6 12c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10M7.6 10.4 12 14.8l4.4-4.4M5 19.5h14"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.8v-10M7.6 9.2 12 4.8l4.4 4.4M5 19.5h14"/></g></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.4 4.6 5 5a1.8 1.8 0 0 1 0 2.5l-6.4 6.4a1.8 1.8 0 0 1-2.5 0l-5-5a1.8 1.8 0 0 1 0-2.5l6.4-6.4a1.8 1.8 0 0 1 2.5 0Z"/><path d="M13 20h7"/></g></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12.6 6 8.3A2.2 2.2 0 0 1 8.1 6.8h7.8a2.2 2.2 0 0 1 2.1 1.5l1.6 4.3"/><rect x="3.2" y="12.6" width="17.6" height="5.4" rx="1.9"/><path d="M6.4 18v1.7M17.6 18v1.7M6.7 15.3h2M15.3 15.3h2"/></g></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.3 5.7 4 4L8.6 19.4l-4.5 1-4.5L14.3 5.7Z"/><path d="m12.6 7.4 4 4"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="i-sat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9.6 9.6 4.8 4.8M8.2 13.6l2.2 2.2-2.6 2.6a3.7 3.7 0 0 1-5.2-5.2l2.6-2.6 2.2 2.2M15.8 10.4l-2.2-2.2 2.6-2.6a3.7 3.7 0 0 1 5.2 5.2l-2.6 2.6-2.2-2.2"/><path d="M12 19.6v2M9.4 21.6h5.2"/></g></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4.2M6 4.2h10.4l-2.2 3.6 2.2 3.6H6"/></g></symbol>
+</defs></svg>
 
 <div class="ambient" aria-hidden="true"></div>
 
@@ -1273,6 +1491,7 @@ input[type="range"] {
               title="Tap to diagnose GPS">locating…</span>
       </div>
   </div>
+  <div class="nav-title" id="navTitle" aria-hidden="true">ParkPath</div>
   <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Settings">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
   </button>
@@ -1283,7 +1502,7 @@ input[type="range"] {
   <!-- ============ PARK ============ -->
   <section id="viewPark" class="view active">
     <div class="gps-help" id="gpsHelp" hidden>
-      <span class="gh-ico" aria-hidden="true">🛰️</span>
+      <span class="gh-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sat"/></svg></span>
       <div class="gh-body">
         <strong id="ghTitle">GPS needs attention</strong>
         <span id="ghMsg">…</span>
@@ -1301,8 +1520,14 @@ input[type="range"] {
       <span id="ctxPlace" class="ctx-place">Locating…</span>
     </div>
 
+    <button id="carChip" class="car-chip" type="button" aria-label="Switch vehicle">
+      <span class="cc-emoji" id="carChipEmoji" aria-hidden="true">🚗</span>
+      <span id="carChipName">My car</span>
+      <svg class="ico sm cc-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
+    </button>
+
     <button id="activeBanner" class="active-banner" hidden>
-      <span class="ab-ico" aria-hidden="true">🚗</span>
+      <span class="ab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-car"/></svg></span>
       <span class="ab-text">
         <strong id="abName">Active spot</strong>
         <span id="abMeta">—</span>
@@ -1356,7 +1581,7 @@ input[type="range"] {
   <!-- ============ FIND ============ -->
   <section id="viewFind" class="view">
     <div id="findEmpty" class="find-empty" hidden>
-      <div class="empty-ico">🧭</div>
+      <div class="empty-ico"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><use href="#i-comp"/></svg></div>
       <p><strong>No active spot</strong><br>Park a car, or pick one from history to walk back to it.</p>
       <button class="btn primary" data-goto="history">Open history</button>
     </div>
@@ -1364,7 +1589,7 @@ input[type="range"] {
     <div id="findLive" hidden>
       <div class="find-head">
         <div class="readout">
-          <div class="dist"><span id="distVal">–</span><span id="distUnit" class="dist-u">m</span></div>
+          <div class="dist" id="distBox"><span id="distVal">–</span><span id="distUnit" class="dist-u">m</span></div>
           <div id="dirText" class="dir">getting fix…</div>
           <div class="chips">
             <span id="accChip" class="chip">± –</span>
@@ -1395,9 +1620,9 @@ input[type="range"] {
       </div>
 
       <div class="find-actions">
-        <button id="btnCompass" class="btn ghost">🧭 compass</button>
-        <button id="btnSound" class="btn ghost">🔊 on</button>
-        <button id="btnFound" class="btn primary">✓ I found it</button>
+        <button id="btnCompass" class="btn ghost"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg>compass</button>
+        <button id="btnSound" class="btn ghost"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg><span id="btnSoundLbl">on</span></button>
+        <button id="btnFound" class="btn primary"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>I found it</button>
       </div>
     </div>
   </section>
@@ -1406,11 +1631,6 @@ input[type="range"] {
   <section id="viewHistory" class="view">
     <div class="hist-head">
       <h2>History</h2>
-      <div class="hist-tools">
-        <button id="btnExport" class="btn tiny ghost">export</button>
-        <button id="btnImport" class="btn tiny ghost">import</button>
-        <input type="file" id="fileImport" accept="application/json,.json" hidden>
-      </div>
     </div>
     <div id="histList" class="hist-list"><p class="empty">No spots yet.</p></div>
   </section>
@@ -1452,28 +1672,29 @@ input[type="range"] {
     <div class="ticket-meta" id="sheetCoords">–</div>
     <div class="perf" aria-hidden="true"></div>
 
-    <label class="field">
-      <span>Name your spot</span>
-      <input id="fName" type="text" maxlength="40" placeholder="Level 2 · Bay 42" autocomplete="off">
-    </label>
+    <div class="form-grid">
+      <label class="field">
+        <span>Name your spot</span>
+        <input id="fName" type="text" maxlength="40" placeholder="Level 2 · Bay 42" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Note</span>
+        <input id="fNote" type="text" maxlength="160" placeholder="Next to the lift">
+      </label>
+    </div>
     <div id="nameChips" class="name-chips" hidden></div>
 
-    <label class="field">
-      <span>Note</span>
-      <textarea id="fNote" rows="2" maxlength="160" placeholder="Next to the lift / red hatchback"></textarea>
-    </label>
-
-    <div class="photo-row">
+    <div class="photo-row compact">
       <div id="photoPrev" class="photo-prev" hidden>
         <img id="photoImg" alt="spot photo">
         <button id="btnPhotoDel" class="x" aria-label="Remove photo">✕</button>
       </div>
-      <button id="btnPhoto" class="btn ghost dashed">📷 photograph your bay</button>
+      <button id="btnPhoto" class="btn ghost dashed"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cam"/></svg><span id="btnPhotoLbl">photograph your bay</span></button>
       <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
     </div>
 
     <div class="timer-row">
-      <span class="timer-label">⏱ parking meter</span>
+      <span class="timer-label"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>parking meter</span>
       <div class="timer-chips" id="timerChips">
         <button data-min="0">off</button>
         <button data-min="30">30m</button>
@@ -1486,12 +1707,12 @@ input[type="range"] {
     <div class="perf" aria-hidden="true"></div>
 
     <div class="sheet-actions">
-      <button id="btnSave" class="btn hero wide">✓ save spot</button>
+      <button id="btnSave" class="btn hero wide"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>save spot</button>
       <div class="dock">
-        <button id="btnNavigate" class="dock-btn"><span class="ic">🧭</span><span>walk</span></button>
-        <button id="btnShare" class="dock-btn"><span class="ic">📤</span><span>share</span></button>
-        <button id="btnExportImg" class="dock-btn"><span class="ic">🖼️</span><span>image</span></button>
-        <button id="btnDelete" class="dock-btn danger"><span class="ic">🗑️</span><span>delete</span></button>
+        <button id="btnNavigate" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-walk"/></svg><span>walk</span></button>
+        <button id="btnShare" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>share</span></button>
+        <button id="btnExportImg" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-image"/></svg><span>image</span></button>
+        <button id="btnDelete" class="dock-btn danger"><svg class="ico" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span>delete</span></button>
       </div>
     </div>
   </div>
@@ -1507,44 +1728,80 @@ input[type="range"] {
       <button class="icon-btn sm" data-close="settings" aria-label="Close">✕</button>
     </div>
 
+    <div class="set-label">Guidance</div>
     <div class="set-group">
       <div class="set-row">
-        <div><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
-        <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
-      </div>
-      <div class="set-row">
-        <div><strong>Vibration</strong><span>haptic pings (Android)</span></div>
-        <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
-      </div>
-      <div class="set-row">
-        <div><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-voice"/></svg></span>
+        <div class="row-text"><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
         <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
       </div>
       <div class="set-row">
-        <div><strong>Auto-detect arrival</strong><span>celebrate when you reach the car</span></div>
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+        <div class="row-text"><strong>Auto-detect arrival</strong><span>celebrate when you reach the car</span></div>
         <label class="switch"><input type="checkbox" id="setArrival" checked><i></i></label>
       </div>
       <div class="set-row">
-        <div><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
+        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe"/></svg></span>
+        <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
+        <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
+        <div class="row-text"><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
+        <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+        <div class="row-text"><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
         <button id="btnNotify" class="btn tiny ghost">enable</button>
       </div>
     </div>
 
+    <div class="set-label">Compass</div>
     <div class="set-group">
       <div class="set-row column">
-        <div class="row-top"><div><strong>Compass calibration</strong><span>spin the dial if the needle is off</span></div><button id="btnCalibReset" class="btn tiny ghost">reset</button></div>
+        <div class="row-top">
+          <div class="row-text with-ico">
+            <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg></span>
+            <div><strong>Calibration</strong><span>spin the dial if the needle is off</span></div>
+          </div>
+          <button id="btnCalibReset" class="btn tiny ghost">reset</button>
+        </div>
         <input type="range" id="setCalib" min="-180" max="180" value="0" step="1">
         <div class="calib-val" id="calibVal">0°</div>
       </div>
       <div class="set-row">
-        <div><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
+        <div class="row-text"><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
         <button id="btnCompassSet" class="btn tiny ghost">enable</button>
       </div>
     </div>
 
+    <div class="set-label">Vehicles</div>
     <div class="set-group">
+      <button id="btnCars" class="set-row set-open" type="button">
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-car"/></svg></span>
+        <div class="row-text"><strong>My vehicles</strong><span id="carsSub">1 vehicle</span></div>
+        <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+
+    <div class="set-label">Data</div>
+    <div class="set-group">
+      <button id="btnExport" class="set-row set-open" type="button">
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-down"/></svg></span>
+        <div class="row-text"><strong>Export backup</strong><span>save every spot as a JSON file</span></div>
+        <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
+      </button>
+      <button id="btnImport" class="set-row set-open" type="button">
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-up"/></svg></span>
+        <div class="row-text"><strong>Import backup</strong><span>restore spots from a file</span></div>
+        <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
+      </button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
       <div class="set-row">
-        <div><strong>Clear all data</strong><span>erase every saved spot from this device</span></div>
+        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-eraser"/></svg></span>
+        <div class="row-text"><strong>Clear all data</strong><span>erase every saved spot from this device</span></div>
         <button id="btnClear" class="btn tiny danger">clear</button>
       </div>
     </div>
@@ -1552,6 +1809,39 @@ input[type="range"] {
     <p class="about">
       <strong>ParkPath</strong> · v1.0
     </p>
+  </div>
+</div>
+
+<!-- ============ CAR PICKER ============ -->
+<div id="carPick" class="overlay" hidden>
+  <div class="backdrop" data-close="carPick"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="carPickTitle">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h3 id="carPickTitle">Your vehicles</h3>
+      <button class="icon-btn sm" data-close="carPick" aria-label="Close"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="set-group" id="carPickList"></div>
+    <div class="set-group" id="carAddWrap" hidden>
+      <div class="set-row column car-add">
+        <input id="carNameIn" type="text" maxlength="18" placeholder="Vehicle name (e.g. Activa)" autocomplete="off">
+        <div class="emoji-picks" id="emojiPicks">
+          <button type="button" data-e="🚗" class="sel">🚗</button>
+          <button type="button" data-e="🛵">🛵</button>
+          <button type="button" data-e="🚙">🚙</button>
+          <button type="button" data-e="🛻">🛻</button>
+          <button type="button" data-e="🏍️">🏍️</button>
+          <button type="button" data-e="🚲">🚲</button>
+          <button type="button" data-e="🚌">🚌</button>
+        </div>
+        <div class="car-add-acts">
+          <button id="carAddCancel" class="btn tiny ghost" type="button">cancel</button>
+          <button id="carAddSave" class="btn tiny primary" type="button">add vehicle</button>
+        </div>
+      </div>
+    </div>
+    <button id="btnCarAddOpen" class="btn ghost wide" type="button"><svg class="ico" viewBox="0 0 24 24"><use href="#i-plus"/></svg>add vehicle</button>
+    <p class="about">Each vehicle keeps its own parking spot.</p>
   </div>
 </div>
 
@@ -1650,6 +1940,75 @@ input[type="range"] {
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
+
+  // ---------------------------------------------------------- vehicles (car profiles)
+  let cars = loadJSON('parkpath.cars', []);
+  let currentCarId = loadJSON('parkpath.car', null);
+  let carEmojiSel = '🚗';
+  let carRenaming = null;
+
+  function saveCars() {
+    saveJSON('parkpath.cars', cars);
+    saveJSON('parkpath.car', currentCarId);
+  }
+  function currentCar() {
+    return cars.find((c) => c.id === currentCarId) || cars[0] || null;
+  }
+  function ensureCars(spotsArr) {
+    if (!Array.isArray(cars) || !cars.length) {
+      cars = [{ id: 'car-' + uid(), emoji: '🚗', name: 'My car' }];
+    }
+    if (!cars.some((c) => c.id === currentCarId)) currentCarId = cars[0].id;
+    const tagged = [];
+    (spotsArr || []).forEach((s) => {
+      if (!s.carId) { s.carId = cars[0].id; tagged.push(s); }
+    });
+    saveCars();
+    return tagged;
+  }
+  function switchCar(cid) {
+    if (!cars.some((c) => c.id === cid)) return;
+    currentCarId = cid;
+    saveCars();
+    const open = sortedSpots().find((s) => !s.foundAt && s.carId === cid);
+    activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
+    lastCueSpot = null;
+    arriveSince = 0;
+    renderAll();
+    const c = currentCar();
+    if (c) toast(c.emoji + ' ' + c.name + ' selected');
+  }
+  function renderCars() {
+    const cur = currentCar();
+    if (els.carChipEmoji && cur) {
+      els.carChipEmoji.textContent = cur.emoji;
+      els.carChipName.textContent = cur.name;
+    }
+    if (els.carsSub) {
+      els.carsSub.textContent = cars.length + ' vehicle' + (cars.length === 1 ? '' : 's') +
+        (cur ? ' · ' + cur.emoji + ' ' + cur.name : '');
+    }
+    const list = $('#carPickList');
+    if (!list) return;
+    list.innerHTML = cars.map((c) => {
+      const n = spots.filter((s) => s.carId === c.id).length;
+      const meta = n + ' spot' + (n === 1 ? '' : 's') + (c.id === currentCarId ? ' · active' : '');
+      if (carRenaming === c.id) {
+        return '<div class="set-row car-row" data-id="' + c.id + '">' +
+          '<span class="car-emoji">' + c.emoji + '</span>' +
+          '<input class="car-rename-in" value="' + esc(c.name) + '" maxlength="18" aria-label="Vehicle name">' +
+          '<button class="icon-mini" data-act="save" aria-label="Save name"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></button>' +
+          '</div>';
+      }
+      return '<div class="set-row car-row' + (c.id === currentCarId ? ' active' : '') + '" data-id="' + c.id + '" data-act="switch" role="button" tabindex="0">' +
+        '<span class="car-emoji">' + c.emoji + '</span>' +
+        '<div class="row-text"><strong>' + esc(c.name) + '</strong><span>' + meta + '</span></div>' +
+        (c.id === currentCarId ? '<svg class="ico car-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>' : '') +
+        '<button class="icon-mini" data-act="rename" aria-label="Rename vehicle"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pen"/></svg></button>' +
+        (cars.length > 1 ? '<button class="icon-mini danger" data-act="del" aria-label="Delete vehicle"><svg class="ico" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>' : '') +
+        '</div>';
+    }).join('');
+  }
 
   // ---------------------------------------------------------- storage
   const LS_KEY = 'parkpath.spots';
@@ -1795,6 +2154,14 @@ input[type="range"] {
   // ---------------------------------------------------------- dom
   const els = {
     gpsChip: $('#gpsChip'),
+    topBar: $('.top'),
+    navTitle: $('#navTitle'),
+    carChip: $('#carChip'),
+    carChipEmoji: $('#carChipEmoji'),
+    carChipName: $('#carChipName'),
+    carsSub: $('#carsSub'),
+    distBox: $('#distBox'),
+    btnSoundLbl: $('#btnSoundLbl'),
     slab: $('#parkSlab'),
     slabStatus: $('#slabStatus'),
     slideTrack: $('#slideTrack'),
@@ -1991,11 +2358,9 @@ input[type="range"] {
 
   function updateGpsChip() {
     const c = els.gpsChip;
-    const acc = userPos ? Math.round(userPos.acc) : null;
-    const accTxt = acc == null ? '' : (acc >= 1000 ? (acc / 1000).toFixed(1) + 'km' : acc + 'm');
     const map = {
-      ok:        ['chip-ok',   acc != null ? 'gps ±' + accTxt : 'gps ready'],
-      weak:      ['chip-warn', acc != null ? '±' + accTxt : 'weak gps'],
+      ok:        ['chip-ok',   'gps ready'],
+      weak:      ['chip-warn', 'weak gps'],
       locating:  ['chip-warn', 'locating…'],
       blocked:   ['chip-bad',  'location blocked'],
       insecure:  ['chip-bad',  'needs https'],
@@ -2251,6 +2616,7 @@ input[type="range"] {
       : null;
     const spot = {
       id: uid(),
+      carId: currentCarId,
       lat: fix ? fix.coords.latitude : null,
       lon: fix ? fix.coords.longitude : null,
       acc: fix ? fix.coords.accuracy : null,
@@ -2308,6 +2674,7 @@ input[type="range"] {
     if (!spot) {
       els.findEmpty.hidden = false;
       els.findLive.hidden = true;
+      if (els.distBox) els.distBox.classList.remove('near');
       arriveSince = 0;
       return;
     }
@@ -2342,6 +2709,9 @@ input[type="range"] {
       els.accChip.textContent = '± –';
     }
 
+    // ---- "almost there" pulse: within 20 m of the car
+    if (els.distBox) els.distBox.classList.toggle('near', dist != null && dist > 6 && dist <= 20);
+
     // ---- direction text
     els.dirText.className = 'dir';
     if (dist == null) {
@@ -2355,7 +2725,7 @@ input[type="range"] {
       const a = Math.abs(diff);
       const side = diff > 0 ? 'right' : 'left';
       let txt;
-      if (a <= 10) txt = 'Straight ahead →';
+      if (a <= 10) txt = dist <= 20 ? 'Almost there →' : 'Straight ahead →';
       else if (a <= 35) txt = 'Slightly to the ' + side;
       else if (a <= 80) txt = 'Turn ' + side + ' ↗';
       else if (a <= 140) txt = 'Hard ' + side + ' — swing around';
@@ -2713,6 +3083,7 @@ input[type="range"] {
   function renderAll() {
     renderRecent();
     renderHistory();
+    renderCars();
   }
 
   // park screen chrome: live clock, place context, active banner, stats
@@ -2848,6 +3219,8 @@ input[type="range"] {
     const map = { park: '#viewPark', find: '#viewFind', history: '#viewHistory' };
     $(map[name]).classList.add('active');
     $('#main').scrollTop = 0;
+    if (els.navTitle) els.navTitle.textContent = name === 'park' ? '' : (name === 'find' ? 'Find' : 'History');
+    if (els.topBar) els.topBar.style.setProperty('--p', '0');
 
     if (name === 'find') {
       renderFind();
@@ -2862,6 +3235,13 @@ input[type="range"] {
     positionTabInd();
     document.querySelector('.tabs').classList.remove('min');
   }
+
+  // ---- large-title collapse: scroll drives the header's --p (0 → 1)
+  $('#main').addEventListener('scroll', () => {
+    const el = $('#main');
+    const p = Math.min(1, Math.max(0, el.scrollTop / 56));
+    if (els.topBar) els.topBar.style.setProperty('--p', p.toFixed(3));
+  }, { passive: true });
 
   function renderFind() {
     if (!activeSpot()) {
@@ -2940,10 +3320,10 @@ input[type="range"] {
     if (pendingPhoto) {
       $('#photoImg').src = pendingPhoto;
       prev.hidden = false;
-      $('#btnPhoto').textContent = 'change photo';
+      $('#btnPhotoLbl').textContent = 'change photo';
     } else {
       prev.hidden = true;
-      $('#btnPhoto').textContent = '📷 photograph your bay';
+      $('#btnPhotoLbl').textContent = 'photograph your bay';
     }
   }
 
@@ -2967,7 +3347,12 @@ input[type="range"] {
     await saveSpot(s);
     beep(920, 0.07, 0.04);
     toast('Saved ✓', 'good');
-    closeSheet();
+    const hero = $('#btnSave');
+    if (hero) hero.classList.add('saved');
+    setTimeout(() => {
+      if (hero) hero.classList.remove('saved');
+      closeSheet();
+    }, 430);
   }
 
   async function deleteSpot() {
@@ -3244,6 +3629,7 @@ input[type="range"] {
     const firstLine = (q.get('title') || q.get('text') || '').split('\n')[0].trim();
     const spot = {
       id: uid(),
+      carId: currentCarId,
       lat: c.lat,
       lon: c.lon,
       acc: null,
@@ -3276,7 +3662,8 @@ input[type="range"] {
         if (raw && typeof raw.lat === 'number' && typeof raw.lon === 'number') {
           const spot = Object.assign({
             id: uid(), createdAt: Date.now(), foundAt: null,
-            name: '', note: '', photo: null, timerEndsAt: null, acc: 0
+            name: '', note: '', photo: null, timerEndsAt: null, acc: 0,
+            carId: currentCarId
           }, raw);
           if (!spots.some((s) => s.id === spot.id)) {
             await saveSpot(spot);
@@ -3444,7 +3831,7 @@ input[type="range"] {
     settings.sound = soundOn;
     saveSettings();
     $('#setSound').checked = soundOn;
-    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    if (els.btnSoundLbl) els.btnSoundLbl.textContent = soundOn ? 'on' : 'off';
     els.btnSound.classList.toggle('on', soundOn);
     if (soundOn) beep(880, 0.08, 0.05);
     toast(soundOn ? 'Compass sound on' : 'Compass sound off');
@@ -3507,11 +3894,105 @@ input[type="range"] {
   });
   $$('[data-close="settings"]').forEach((b) => b.addEventListener('click', () => { els.settings.hidden = true; }));
 
+  // ---- car picker: switch / rename / delete / add
+  $$('[data-close="carPick"]').forEach((b) => b.addEventListener('click', () => { $('#carPick').hidden = true; }));
+  const openCarPick = () => { carRenaming = null; renderCars(); $('#carPick').hidden = false; };
+  $('#btnCars').addEventListener('click', openCarPick);
+  els.carChip.addEventListener('click', openCarPick);
+  $('#btnCarAddOpen').addEventListener('click', () => {
+    $('#carAddWrap').hidden = false;
+    $('#carNameIn').value = '';
+    carEmojiSel = '🚗';
+    $$('#emojiPicks button').forEach((x) => x.classList.toggle('sel', x.dataset.e === carEmojiSel));
+    $('#carNameIn').focus();
+  });
+  $('#carAddCancel').addEventListener('click', () => { $('#carAddWrap').hidden = true; });
+  $('#emojiPicks').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-e]');
+    if (!b) return;
+    $$('#emojiPicks button').forEach((x) => x.classList.remove('sel'));
+    b.classList.add('sel');
+    carEmojiSel = b.dataset.e;
+  });
+  $('#carAddSave').addEventListener('click', () => {
+    const name = ($('#carNameIn').value.trim() || 'My ride').slice(0, 18);
+    const c = { id: 'car-' + uid(), emoji: carEmojiSel, name: name };
+    cars.push(c);
+    $('#carAddWrap').hidden = true;
+    $('#carPick').hidden = true;
+    switchCar(c.id);
+    renderCars();
+    toast(c.emoji + ' ' + c.name + ' added', 'good');
+  });
+  $('#carPickList').addEventListener('click', (e) => {
+    const row = e.target.closest('.car-row');
+    if (!row) return;
+    const id = row.dataset.id;
+    const mini = e.target.closest('.icon-mini');
+    if (mini) {
+      e.stopPropagation();
+      const act = mini.dataset.act;
+      if (act === 'rename') {
+        carRenaming = id;
+        renderCars();
+        const inp = $('.car-rename-in');
+        if (inp) { inp.focus(); inp.select(); }
+        return;
+      }
+      if (act === 'save') {
+        const inp = $('.car-rename-in');
+        const c = cars.find((x) => x.id === id);
+        if (c && inp && inp.value.trim()) c.name = inp.value.trim().slice(0, 18);
+        carRenaming = null;
+        saveCars();
+        renderCars();
+        return;
+      }
+      if (act === 'del') {
+        if (cars.length <= 1) return;
+        const c = cars.find((x) => x.id === id);
+        if (!c || !confirm('Delete “' + c.name + '”? Its spots move to your other vehicle.')) return;
+        const fallback = cars.find((x) => x.id !== id);
+        spots.forEach((s) => {
+          if (s.carId === id) { s.carId = fallback.id; dbPut(s).catch(() => {}); }
+        });
+        cars = cars.filter((x) => x.id !== id);
+        if (currentCarId === id) currentCarId = fallback.id;
+        saveCars();
+        renderCars();
+        renderAll();
+        toast('Vehicle removed');
+        return;
+      }
+    }
+    if (row.dataset.act === 'switch') {
+      switchCar(id);
+      $('#carPick').hidden = true;
+    }
+  });
+  $('#carPickList').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.target.classList && e.target.classList.contains('car-rename-in')) {
+      const r = e.target.closest('.car-row');
+      const c = r && cars.find((x) => x.id === r.dataset.id);
+      if (c && e.target.value.trim()) c.name = e.target.value.trim().slice(0, 18);
+      carRenaming = null;
+      saveCars();
+      renderCars();
+      return;
+    }
+    const row = e.target.closest('.car-row');
+    if (row && row.dataset.act === 'switch') {
+      switchCar(row.dataset.id);
+      $('#carPick').hidden = true;
+    }
+  });
+
   $('#setSound').addEventListener('change', (e) => {
     soundOn = e.target.checked;
     settings.sound = soundOn;
     saveSettings();
-    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    if (els.btnSoundLbl) els.btnSoundLbl.textContent = soundOn ? 'on' : 'off';
     els.btnSound.classList.toggle('on', soundOn);
     if (soundOn) beep(880, 0.08, 0.05);
   });
@@ -3590,8 +4071,11 @@ input[type="range"] {
   async function boot() {
     buildTape();
     spots = await dbAll();
-    // auto-resume only a recent forgotten spot (parked < 18h ago, never marked found)
-    const open = sortedSpots().find((s) => !s.foundAt);
+    // vehicles: ensure a profile exists + tag legacy spots, then persist the tag
+    const tagged = ensureCars(spots);
+    for (const s of tagged) { try { await dbPut(s); } catch (e) {} }
+    // auto-resume only a recent forgotten spot for THIS vehicle (parked < 18h, never found)
+    const open = sortedSpots().find((s) => !s.foundAt && s.carId === currentCarId);
     activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
 
     startGeo();
@@ -3619,7 +4103,7 @@ input[type="range"] {
     updateCompassUI();
     handleShareTarget();
 
-    els.btnSound.textContent = soundOn ? '🔊 on' : '🔇 off';
+    if (els.btnSoundLbl) els.btnSoundLbl.textContent = soundOn ? 'on' : 'off';
     els.btnSound.classList.toggle('on', soundOn);
 
     setInterval(() => {
@@ -3640,6 +4124,6 @@ input[type="range"] {
 })();
 
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65c7f9fca597ea4',t:'MTc5NjU3Mjc3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65c7f9fca597ea4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
