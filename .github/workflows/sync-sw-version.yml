@@ -1,0 +1,80 @@
+name: Sync service worker version
+
+# Whenever the cached app assets change, rewrite the CACHE version in sw.js
+# so every deploy busts stale caches automatically.
+#
+# Safety design (no infinite loops):
+#   • triggers only on index.html / manifest.json / icon.png — the bot commit
+#     only touches sw.js, which can never re-trigger this workflow
+#   • the commit message carries [skip ci] as a second guard
+#   • the version is a content hash → running it twice is a no-op
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'icon.png'
+  workflow_dispatch: # manual run from the Actions tab
+
+concurrency:
+  group: sync-sw-version
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  bump-cache-version:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Bump CACHE version from asset content hash
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, re, sys
+
+          ASSETS = ['index.html', 'manifest.json', 'icon.png']
+
+          h = hashlib.sha1()
+          for name in ASSETS:
+              p = pathlib.Path(name)
+              if not p.exists():
+                  sys.exit(f'ERROR: missing asset {name}')
+              h.update(p.read_bytes())
+          version = 'parkpath-' + h.hexdigest()[:8]
+
+          sw = pathlib.Path('sw.js')
+          src = sw.read_text()
+          new, n = re.subn(r"const CACHE = '[^']*'",
+                           f"const CACHE = '{version}'",
+                           src, count=1)
+          if n != 1:
+              sys.exit('ERROR: could not find the CACHE line in sw.js')
+
+          if new == src:
+              print(f'OK: sw.js already at {version} — nothing to do')
+          else:
+              sw.write_text(new)
+              print(f'BUMPED: CACHE -> {version}')
+          PY
+
+      - name: Syntax-check sw.js
+        run: node --check sw.js
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- sw.js; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sw.js
+          git commit -m "chore(sw): sync cache version with assets [skip ci]"
+          git push
