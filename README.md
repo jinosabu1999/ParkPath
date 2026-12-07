@@ -1,7 +1,5 @@
 # ParkPath 🅿️
 
-[![CI](https://github.com/jinosabu1999/ParkPath/actions/workflows/ci.yml/badge.svg)](https://github.com/jinosabu1999/ParkPath/actions/workflows/ci.yml)
-
 **Never forget where you parked.** One tap when you step out, a glowing compass arrow when you walk back, and a parking-meter timer that nags you before the ticket does.
 
 > 100% free · zero dependencies · no paid API, no paid library, no servers, no accounts.
@@ -19,7 +17,7 @@
 | **📡 Distance mode** | No compass sensor? No problem. ParkPath watches whether you're getting **closer ↘** or going the **wrong way ↗** — works even in underground garages. |
 | **⏱ Parking meter** | Set 30m/1h/2h/4h when you park. A live countdown sits on the Find screen, and when it expires you get a notification, vibration and a one-tap **+15m** snooze. |
 | **📷 Spot photo** | Snap your bay number, the level sign, or your car. Auto-compressed on-device, shown as a thumbnail on the walk-back screen. |
-| **🕘 History** | Every spot with relative time, distance from *you right now*, active/found/meter badges, notes, and one-tap **walk to it** / **share**. |
+| **🕘 History** | Every spot with relative time, distance from *you right now*, active/found/meter badges, notes, and one-tap **walk to it** / **share**. **Press & hold a row to delete it.** |
 | **📲 Share** | Prefilled WhatsApp message with coordinates + a Google Maps link (free `wa.me` deep link — great for the group park). Web Share API on mobile. |
 | **📦 Export / import** | Backup everything as a JSON file. Move between phones with no account. |
 | **📴 Offline-first** | A service worker caches the whole app. In a concrete garage with zero bars, it still works — GPS doesn't need the network. |
