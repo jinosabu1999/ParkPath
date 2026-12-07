@@ -849,7 +849,7 @@ body {
   margin: 12px 0 14px;
 }
 .hist-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
-.hist-tools { display: flex; gap: 8px; }
+.hist-hint { font-size: 11.5px; font-weight: 500; color: var(--dim); letter-spacing: 0.01em; }
 
 .hist-list { display: flex; flex-direction: column; gap: 11px; }
 
@@ -858,6 +858,8 @@ body {
   align-items: center;
   gap: 13px;
   width: 100%;
+  position: relative;
+  overflow: hidden;
   background: var(--glass);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
@@ -872,6 +874,17 @@ body {
   transition: transform 0.14s var(--spring), border-color 0.15s;
 }
 .hist-item:active { transform: scale(0.98); border-color: rgba(255, 176, 32, 0.45); }
+/* long-press feedback: red bar sweeps across while the hold counts down */
+.hist-item.holding { transform: scale(0.98); border-color: rgba(255, 90, 90, 0.65); }
+.hist-item.holding::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(255, 90, 90, 0.30), rgba(255, 90, 90, 0.10));
+  transform-origin: left center;
+  animation: histhold 0.55s linear forwards;
+  pointer-events: none;
+}
+@keyframes histhold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hist-item.active-spot {
   border-color: rgba(255, 176, 32, 0.42);
   background: linear-gradient(180deg, rgba(255, 176, 32, 0.10), rgba(20, 24, 37, 0.64));
@@ -1288,7 +1301,6 @@ body {
 .set-row.column { flex-direction: column; align-items: stretch; }
 .set-row strong { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .set-row span { display: block; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
-.row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
 /* iOS switch */
 .switch { position: relative; display: inline-block; flex: none; width: 47px; height: 28px; }
@@ -1321,26 +1333,40 @@ input[type="range"] {
   accent-color: var(--amber);
   height: 30px;
 }
-.calib-live { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 0 2px; }
-.calib-dial { position: relative; width: 132px; height: 132px; }
+/* --- compass calibration: modern card with a live compass face --- */
+.calib-card { display: flex; align-items: center; gap: 14px; padding: 16px 2px 8px; }
+.calib-dial { position: relative; width: 104px; height: 104px; flex: none; }
 .calib-svg { width: 100%; height: 100%; display: block; }
-.calib-track { fill: none; stroke: rgba(255, 255, 255, 0.10); stroke-width: 6; }
+.calib-track { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.10); stroke-width: 5; }
 .calib-prog {
-  fill: none; stroke: #FFB020; stroke-width: 6; stroke-linecap: round;
+  fill: none; stroke: #FFB020; stroke-width: 5; stroke-linecap: round;
   stroke-dasharray: 326.73; stroke-dashoffset: 326.73;
   transform: rotate(-90deg); transform-origin: 60px 60px;
   transition: stroke-dashoffset .25s ease;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 32, .45));
 }
+.calib-ticks line { stroke: rgba(255, 255, 255, 0.30); stroke-width: 2; stroke-linecap: round; }
+.calib-ticks line.n { stroke: #FF5A5A; stroke-width: 2.5; }
+.calib-ticks line.minor { stroke: rgba(255, 255, 255, 0.16); }
 #calibNeedle { transform-origin: 60px 60px; transition: transform .12s linear; }
-#calibNeedle path { fill: #FFB020; filter: drop-shadow(0 0 5px rgba(255, 176, 32, .55)); }
-.calib-hub { fill: #0B0F1A; stroke: rgba(255, 255, 255, 0.4); stroke-width: 2; }
+#calibNeedle .n { fill: #FF5A5A; filter: drop-shadow(0 0 4px rgba(255, 90, 90, .5)); }
+#calibNeedle .s { fill: rgba(255, 255, 255, 0.28); }
+.calib-hub { fill: #0B0F1A; stroke: rgba(255, 255, 255, 0.45); stroke-width: 2; }
 .calib-pct {
-  position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
-  font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text);
+  position: absolute; left: 0; right: 0; bottom: 4px; text-align: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
-.calib-meta { font-family: var(--mono); font-size: 12px; color: var(--amber, #FFB020); }
-.calib-hint { font-size: 12.5px; color: var(--dim); text-align: center; line-height: 1.5; max-width: 300px; }
-.calib-start { width: 100%; justify-content: center; gap: 8px; }
+.calib-pct[hidden] { display: none; }
+.calib-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.calib-name { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.calib-state { font-size: 12.5px; color: var(--dim); }
+.calib-live { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.calib-live[hidden] { display: none; }
+.calib-meta { font-family: var(--mono); font-size: 11.5px; color: var(--amber); }
+.calib-hint { font-size: 12px; color: var(--dim); line-height: 1.45; }
+.calib-acts { display: flex; gap: 8px; align-items: center; padding: 4px 0 6px; }
+.calib-start { flex: 1; justify-content: center; gap: 8px; }
 
 .about {
   text-align: center;
@@ -1467,8 +1493,8 @@ input[type="range"] {
 
 /* --- vehicle chip (park screen) --- */
 .car-chip {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 7px 13px; margin: 0 0 10px;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 18px; margin: 0 0 10px;
   border-radius: 999px; border: 1px solid var(--line);
   background: var(--glass);
   backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
@@ -1576,13 +1602,15 @@ input[type="range"] {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* delete lives in the ticket header now — red-tinted icon button */
+/* delete lives in the ticket header — filled red so it's impossible to miss */
 .icon-btn.danger-btn {
-  color: var(--red);
-  border-color: rgba(255, 90, 90, 0.4);
-  background: var(--red-soft);
+  width: 34px; height: 34px;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, #FF7272 0%, var(--red) 60%, #E84848 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(255, 90, 90, 0.40);
 }
-.icon-btn.danger-btn:active { border-color: rgba(255, 90, 90, 0.8); }
+.icon-btn.danger-btn:active { transform: scale(0.92); border-color: rgba(255, 255, 255, 0.4); }
 
 /* --- settings revamp: section labels + icon tiles --- */
 .set-label {
@@ -1604,8 +1632,6 @@ input[type="range"] {
 .tone-blue  { background: rgba(90, 176, 255, 0.12); color: #5AB0FF; border-color: rgba(90, 176, 255, 0.30); }
 .tone-red   { background: rgba(255, 90, 90, 0.12); color: #FF6B6B; border-color: rgba(255, 90, 90, 0.30); }
 .row-text { flex: 1; min-width: 0; display: block; }
-.row-text.with-ico { display: flex; align-items: center; gap: 12px; }
-.row-text.with-ico > div { min-width: 0; }
 .set-open {
   width: 100%;
   border-top: none; border-left: none; border-right: none;
@@ -1889,6 +1915,7 @@ input[type="range"] {
   <section id="viewHistory" class="view">
     <div class="hist-head">
       <h2>History</h2>
+      <span class="hist-hint">hold a spot to delete</span>
     </div>
     <div id="histList" class="hist-list"><p class="empty">No spots yet.</p></div>
   </section>
@@ -2020,30 +2047,45 @@ input[type="range"] {
     <div class="set-label">Compass</div>
     <div class="set-group">
       <div class="set-row column" id="calibRow">
-        <div class="row-top">
-          <div class="row-text with-ico">
-            <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg></span>
-            <div><strong>Calibration</strong><span id="calibState">not calibrated yet</span></div>
-          </div>
-          <button id="btnCalibReset" class="btn tiny ghost" type="button" hidden>reset</button>
-        </div>
-        <div id="calibLive" class="calib-live" hidden>
+        <div class="calib-card">
           <div class="calib-dial">
             <svg viewBox="0 0 120 120" class="calib-svg" aria-hidden="true">
               <circle class="calib-track" cx="60" cy="60" r="52"/>
               <circle class="calib-prog" cx="60" cy="60" r="52" id="calibProg"/>
-              <g id="calibNeedle"><path d="M60 20 L65 64 L60 57 L55 64 Z"/></g>
+              <g class="calib-ticks">
+                <line class="n" x1="60" y1="13" x2="60" y2="23"/>
+                <line x1="60" y1="97" x2="60" y2="107"/>
+                <line x1="13" y1="60" x2="23" y2="60"/>
+                <line x1="97" y1="60" x2="107" y2="60"/>
+                <line class="minor" x1="93.2" y1="26.8" x2="86.1" y2="33.9"/>
+                <line class="minor" x1="26.8" y1="93.2" x2="33.9" y2="86.1"/>
+                <line class="minor" x1="26.8" y1="26.8" x2="33.9" y2="33.9"/>
+                <line class="minor" x1="93.2" y1="93.2" x2="86.1" y2="86.1"/>
+              </g>
+              <g id="calibNeedle">
+                <path class="n" d="M60 25 L65.5 60 L60 54.5 L54.5 60 Z"/>
+                <path class="s" d="M60 95 L54.5 60 L60 65.5 L65.5 60 Z"/>
+              </g>
               <circle class="calib-hub" cx="60" cy="60" r="4.5"/>
             </svg>
-            <div class="calib-pct" id="calibPct">0%</div>
+            <div class="calib-pct" id="calibPct" hidden>0%</div>
           </div>
-          <div class="calib-meta" id="calibMeta">waiting for sensor…</div>
-          <div class="calib-hint" id="calibHint">Move your phone in a slow figure-8 — keep it flat and turn it over</div>
+          <div class="calib-info">
+            <div class="calib-name">Calibration</div>
+            <div class="calib-state" id="calibState">not calibrated yet</div>
+            <div id="calibLive" class="calib-live" hidden>
+              <div class="calib-meta" id="calibMeta">waiting for sensor…</div>
+              <div class="calib-hint" id="calibHint">Move your phone in a slow figure-8 — keep it flat and turn it over</div>
+            </div>
+          </div>
         </div>
-        <button id="btnCalibStart" class="btn ghost calib-start" type="button">
-          <svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg>
-          <span id="btnCalibStartLbl">Calibrate compass</span>
-        </button>
+        <div class="calib-acts">
+          <button id="btnCalibStart" class="btn primary calib-start" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg>
+            <span id="btnCalibStartLbl">Calibrate compass</span>
+          </button>
+          <button id="btnCalibReset" class="btn tiny ghost" type="button" hidden>reset</button>
+        </div>
       </div>
       <div class="set-row">
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
@@ -2835,6 +2877,8 @@ input[type="range"] {
     if (lb) lb.textContent = done ? 'Calibrate again' : 'Calibrate compass';
     const live = $('#calibLive');
     if (live) live.hidden = true;
+    const pct = $('#calibPct');
+    if (pct) { pct.hidden = !done; pct.textContent = done ? '100%' : '0%'; }
   }
 
   function calibBindOrient() {
@@ -2910,6 +2954,7 @@ input[type="range"] {
 
     calibRun = run;
     $('#calibLive').hidden = false;
+    $('#calibPct').hidden = false;
     $('#btnCalibStartLbl').textContent = 'Cancel';
     $('#calibState').textContent = 'calibrating…';
     $('#calibHint').textContent = run.mag
@@ -3781,17 +3826,28 @@ input[type="range"] {
     }, 430);
   }
 
+  async function removeSpot(id) {
+    await dbDel(id);
+    spots = spots.filter((x) => x.id !== id);
+    if (activeId === id) activeId = null;
+    renderAll();
+    if (view === 'find') renderFind();
+    toast('Spot deleted');
+  }
+
   async function deleteSpot() {
     const s = spots.find((x) => x.id === editingId);
     if (!s) return;
     if (!confirm('Delete this spot?')) return;
-    await dbDel(s.id);
-    spots = spots.filter((x) => x.id !== s.id);
-    if (activeId === s.id) activeId = null;
-    renderAll();
+    await removeSpot(s.id);
     closeSheet();
-    toast('Spot deleted');
-    if (view === 'find') renderFind();
+  }
+
+  async function confirmDeleteById(id) {
+    const s = spots.find((x) => x.id === id);
+    if (!s) return;
+    if (!confirm('Delete “' + (s.name || 'Unnamed spot') + '”?')) return;
+    await removeSpot(id);
   }
 
   async function navigateTo(id) {
@@ -4261,8 +4317,46 @@ input[type="range"] {
     if (b) openSheet(b.dataset.id, false);
   });
   els.histList.addEventListener('click', (e) => {
+    if (lpFired) { lpFired = false; return; } // long-press already handled this tap
     const b = e.target.closest('[data-id]');
     if (b) openSheet(b.dataset.id, false);
+  });
+
+  // long-press a history row → delete it (with confirm)
+  let lpTimer = 0, lpId = null, lpFired = false, lpStart = null;
+  function lpClear() {
+    clearTimeout(lpTimer); lpTimer = 0;
+    if (lpId) {
+      const holding = els.histList.querySelector('.hist-item.holding');
+      if (holding) holding.classList.remove('holding');
+    }
+    lpId = null; lpStart = null;
+  }
+  els.histList.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.hist-item');
+    if (!b || (e.button != null && e.button !== 0)) return;
+    lpId = b.dataset.id; lpFired = false;
+    lpStart = { x: e.clientX, y: e.clientY };
+    b.classList.add('holding');
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      lpTimer = 0;
+      lpFired = true;
+      b.classList.remove('holding');
+      const id = lpId; lpId = null; lpStart = null;
+      vibrate([25, 35, 25]);
+      confirmDeleteById(id);
+    }, 550);
+  });
+  els.histList.addEventListener('pointermove', (e) => {
+    if (!lpTimer || !lpStart) return;
+    if (Math.abs(e.clientX - lpStart.x) > 12 || Math.abs(e.clientY - lpStart.y) > 12) lpClear();
+  });
+  els.histList.addEventListener('pointerup', lpClear);
+  els.histList.addEventListener('pointercancel', lpClear);
+  els.histList.addEventListener('pointerleave', lpClear);
+  els.histList.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.hist-item')) e.preventDefault();
   });
 
   // find actions
