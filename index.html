@@ -1,8 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070A10">
 <meta name="description" content="ParkPath — never forget where you parked. One-tap parking, compass walk-back, parking meter timer. 100% free, offline, private.">
@@ -1321,7 +1321,26 @@ input[type="range"] {
   accent-color: var(--amber);
   height: 30px;
 }
-.calib-val { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--amber); margin-top: -4px; }
+.calib-live { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 0 2px; }
+.calib-dial { position: relative; width: 132px; height: 132px; }
+.calib-svg { width: 100%; height: 100%; display: block; }
+.calib-track { fill: none; stroke: rgba(255, 255, 255, 0.10); stroke-width: 6; }
+.calib-prog {
+  fill: none; stroke: #FFB020; stroke-width: 6; stroke-linecap: round;
+  stroke-dasharray: 326.73; stroke-dashoffset: 326.73;
+  transform: rotate(-90deg); transform-origin: 60px 60px;
+  transition: stroke-dashoffset .25s ease;
+}
+#calibNeedle { transform-origin: 60px 60px; transition: transform .12s linear; }
+#calibNeedle path { fill: #FFB020; filter: drop-shadow(0 0 5px rgba(255, 176, 32, .55)); }
+.calib-hub { fill: #0B0F1A; stroke: rgba(255, 255, 255, 0.4); stroke-width: 2; }
+.calib-pct {
+  position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
+  font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text);
+}
+.calib-meta { font-family: var(--mono); font-size: 12px; color: var(--amber, #FFB020); }
+.calib-hint { font-size: 12.5px; color: var(--dim); text-align: center; line-height: 1.5; max-width: 300px; }
+.calib-start { width: 100%; justify-content: center; gap: 8px; }
 
 .about {
   text-align: center;
@@ -1490,18 +1509,40 @@ input[type="range"] {
 .name-chips::-webkit-scrollbar { display: none; }
 .name-chips button { flex: none; }
 .photo-row.compact { margin-bottom: 10px; }
-.photo-row.compact .btn.dashed { width: 100%; height: 48px; padding: 0 14px; }
+.photo-card {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 13px; border-radius: 16px; text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  color: var(--text); cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.photo-card:hover { border-color: rgba(255, 176, 32, 0.45); background: rgba(255, 255, 255, 0.07); }
+.photo-card:active { transform: scale(0.985); border-color: rgba(255, 176, 32, 0.55); }
+.photo-card-ico {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
+  display: grid; place-items: center;
+  background: rgba(255, 176, 32, 0.13); color: #FFB020;
+  border: 1px solid rgba(255, 176, 32, 0.30);
+}
+.photo-card-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.photo-card-txt strong { font-size: 14.5px; font-weight: 650; letter-spacing: 0.1px; }
+.photo-card-txt span { font-size: 12px; color: var(--dim); }
+.photo-card-chev { flex: 0 0 auto; color: rgba(255, 255, 255, 0.35); }
+.photo-card.has-photo { border-style: solid; }
 .timer-row { margin-bottom: 10px; }
 .timer-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .timer-label .ico { color: var(--dim); }
 .timer-chips button { padding: 8px 5px; font-size: 12.5px; }
 
-/* actions pin to the sheet bottom — save + dock ALWAYS on screen */
+/* actions pin to the sheet bottom — save + dock ALWAYS on screen.
+   bottom:0 (no negative offset) — a negative sticky offset leaked
+   ~18px of phantom scroll into the sheet, caught by the e2e test. */
 .sheet.ticket .sheet-actions {
   position: sticky;
-  bottom: calc(-16px - var(--safe-b, 0px));
+  bottom: 0;
   z-index: 6;
-  margin: 2px -18px 0;
+  margin: 2px -18px calc(-16px - var(--safe-b, 0px));
   padding: 10px 18px calc(12px + var(--safe-b, 0px));
   background: rgba(13, 17, 26, 0.88);
   backdrop-filter: blur(18px) saturate(140%);
@@ -1562,7 +1603,7 @@ input[type="range"] {
 .tone-green { background: rgba(61, 255, 160, 0.10); color: #3DFFA0; border-color: rgba(61, 255, 160, 0.26); }
 .tone-blue  { background: rgba(90, 176, 255, 0.12); color: #5AB0FF; border-color: rgba(90, 176, 255, 0.30); }
 .tone-red   { background: rgba(255, 90, 90, 0.12); color: #FF6B6B; border-color: rgba(255, 90, 90, 0.30); }
-.row-text { flex: 1; min-width: 0; }
+.row-text { flex: 1; min-width: 0; display: block; }
 .row-text.with-ico { display: flex; align-items: center; gap: 12px; }
 .row-text.with-ico > div { min-width: 0; }
 .set-open {
@@ -1690,8 +1731,8 @@ input[type="range"] {
     </svg>
       <div class="brand-text">
         <strong>ParkPath</strong>
-        <span id="gpsChip" class="chip chip-warn" role="button" tabindex="0"
-              title="Tap to diagnose GPS">locating…</span>
+        <button id="gpsChip" class="chip chip-warn" type="button"
+              title="Tap to diagnose GPS">locating…</button>
       </div>
   </div>
   <div class="nav-title" id="navTitle" aria-hidden="true">ParkPath</div>
@@ -1813,7 +1854,6 @@ input[type="range"] {
           <div id="findHint" class="find-hint">…</div>
         </div>
         <div class="tape-wrap hud-tape" id="tapeWrap" hidden><div class="tape" id="tape"></div><div class="tape-center"></div></div>
-        <span id="accChip" class="chip" hidden>± –</span>
       </div>
 
       <div class="hud-copy">
@@ -1826,7 +1866,7 @@ input[type="range"] {
       </div>
 
       <div class="spot-card">
-        <button id="findPhotoBtn" class="spot-thumb" hidden aria-label="Spot photo"><img id="findPhoto" alt="parked car"></button>
+        <button id="findPhotoBtn" class="spot-thumb" hidden aria-label="Spot photo"><img id="findPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="parked car"></button>
         <div class="spot-info">
           <strong id="spotName">Unnamed spot</strong>
           <span id="spotMeta">–</span>
@@ -1905,10 +1945,17 @@ input[type="range"] {
 
     <div class="photo-row compact">
       <div id="photoPrev" class="photo-prev" hidden>
-        <img id="photoImg" alt="spot photo">
+        <img id="photoImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="spot photo">
         <button id="btnPhotoDel" class="x" aria-label="Remove photo">✕</button>
       </div>
-      <button id="btnPhoto" class="btn ghost dashed"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cam"/></svg><span id="btnPhotoLbl">photograph your bay</span></button>
+      <button id="btnPhoto" class="photo-card" type="button">
+        <span class="photo-card-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cam"/></svg></span>
+        <span class="photo-card-txt">
+          <strong id="btnPhotoLbl">Take a photo of your parking</strong>
+          <span id="btnPhotoSub">so you recognise it when you walk back</span>
+        </span>
+        <svg class="ico sm photo-card-chev" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </button>
       <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
     </div>
 
@@ -1954,11 +2001,6 @@ input[type="range"] {
         <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
-        <div class="row-text"><strong>Auto-detect arrival</strong><span>celebrate when you reach the car</span></div>
-        <label class="switch"><input type="checkbox" id="setArrival" checked><i></i></label>
-      </div>
-      <div class="set-row">
         <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe"/></svg></span>
         <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
         <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
@@ -1977,16 +2019,31 @@ input[type="range"] {
 
     <div class="set-label">Compass</div>
     <div class="set-group">
-      <div class="set-row column">
+      <div class="set-row column" id="calibRow">
         <div class="row-top">
           <div class="row-text with-ico">
             <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg></span>
-            <div><strong>Calibration</strong><span>spin the dial if the needle is off</span></div>
+            <div><strong>Calibration</strong><span id="calibState">not calibrated yet</span></div>
           </div>
-          <button id="btnCalibReset" class="btn tiny ghost">reset</button>
+          <button id="btnCalibReset" class="btn tiny ghost" type="button" hidden>reset</button>
         </div>
-        <input type="range" id="setCalib" min="-180" max="180" value="0" step="1">
-        <div class="calib-val" id="calibVal">0°</div>
+        <div id="calibLive" class="calib-live" hidden>
+          <div class="calib-dial">
+            <svg viewBox="0 0 120 120" class="calib-svg" aria-hidden="true">
+              <circle class="calib-track" cx="60" cy="60" r="52"/>
+              <circle class="calib-prog" cx="60" cy="60" r="52" id="calibProg"/>
+              <g id="calibNeedle"><path d="M60 20 L65 64 L60 57 L55 64 Z"/></g>
+              <circle class="calib-hub" cx="60" cy="60" r="4.5"/>
+            </svg>
+            <div class="calib-pct" id="calibPct">0%</div>
+          </div>
+          <div class="calib-meta" id="calibMeta">waiting for sensor…</div>
+          <div class="calib-hint" id="calibHint">Move your phone in a slow figure-8 — keep it flat and turn it over</div>
+        </div>
+        <button id="btnCalibStart" class="btn ghost calib-start" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg>
+          <span id="btnCalibStartLbl">Calibrate compass</span>
+        </button>
       </div>
       <div class="set-row">
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
@@ -1999,7 +2056,7 @@ input[type="range"] {
     <div class="set-group">
       <button id="btnCars" class="set-row set-open" type="button">
         <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-car"/></svg></span>
-        <div class="row-text"><strong>My vehicles</strong><span id="carsSub">1 vehicle</span></div>
+        <span class="row-text"><strong>My vehicles</strong><span id="carsSub">1 vehicle</span></span>
         <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
       </button>
     </div>
@@ -2008,12 +2065,12 @@ input[type="range"] {
     <div class="set-group">
       <button id="btnExport" class="set-row set-open" type="button">
         <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-down"/></svg></span>
-        <div class="row-text"><strong>Export backup</strong><span>save every spot as a JSON file</span></div>
+        <span class="row-text"><strong>Export backup</strong><span>save every spot as a JSON file</span></span>
         <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
       </button>
       <button id="btnImport" class="set-row set-open" type="button">
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-up"/></svg></span>
-        <div class="row-text"><strong>Import backup</strong><span>restore spots from a file</span></div>
+        <span class="row-text"><strong>Import backup</strong><span>restore spots from a file</span></span>
         <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
       </button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
@@ -2154,7 +2211,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- settings
   const settings = Object.assign(
-    { sound: true, vibe: true, calib: 0, voice: true, autoArrival: true, notify: true },
+    { sound: true, vibe: true, calibAt: 0, voice: true, notify: true },
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
@@ -2191,7 +2248,6 @@ input[type="range"] {
     const open = sortedSpots().find((s) => !s.foundAt && s.carId === cid);
     activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
     lastCueSpot = null;
-    arriveSince = 0;
     renderAll();
     const c = currentCar();
     if (c) toast(c.emoji + ' ' + c.name + ' selected');
@@ -2349,7 +2405,7 @@ input[type="range"] {
   let parkBusy = false;         // slide-to-park in progress
   let gpsHelpDismissed = false;
   let lastCueSpot = null, lastCueBand = null, lastCueBucket = 0;
-  let arriveSpoke = false, arriveSince = 0;
+  let arriveSpoke = false;
   let lastSpeakAt = 0, lastSpeakText = '';
 
   let heading = null;           // degrees (compass or walk)
@@ -2397,7 +2453,6 @@ input[type="range"] {
     distVal: $('#distVal'),
     distUnit: $('#distUnit'),
     dirText: $('#dirText'),
-    accChip: $('#accChip'),
     modeChip: $('#modeChip'),
     timerChip: $('#timerChip'),
     btnAdd15: $('#btnAdd15'),
@@ -2529,8 +2584,8 @@ input[type="range"] {
     updateGpsChip();
     if (view === 'park') {
       setSlabStatus(gpsState === 'ok'
-        ? 'fix ±' + Math.round(p.coords.accuracy) + 'm · slide when ready'
-        : 'weak fix ±' + Math.round(p.coords.accuracy) + 'm · hold on…');
+        ? 'fix ok · slide when ready'
+        : 'weak signal · hold on…');
     }
     // trail for wrong-way detection
     trail.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
@@ -2714,7 +2769,7 @@ input[type="range"] {
       if (!DOE) throw new Error('no sensor');
       if (typeof DOE.requestPermission === 'function') {
         const res = await DOE.requestPermission();
-        if (res !== 'granted') throw new Error('denied');
+        if (res === 'denied') throw new Error('denied'); // 'prompt' still lets events flow
       }
       if (!orientBound) {
         window.addEventListener('deviceorientation', onOrient, true);
@@ -2739,7 +2794,7 @@ input[type="range"] {
       h = (360 - e.alpha) % 360;                        // Android absolute
     }
     if (h == null) return;
-    heading = norm360(h + settings.calib);
+    heading = norm360(h); // OS-calibrated heading — the guided figure-8 flow tunes the sensor itself
     headingSrc = 'compass';
     headingTs = Date.now();
   }
@@ -2761,6 +2816,172 @@ input[type="range"] {
     }
     const sw = $('#setCompass');
     if (sw) sw.checked = orientBound;
+  }
+
+  // -------------------------------------------------- compass calibration
+  // Guided figure-8 with live sensor feedback. Progress = real data:
+  // magnetometer field span (where the sensor supports it) or actual
+  // rotation travel of the heading — no fake dial to spin.
+  const CALIB_C = 2 * Math.PI * 52;
+  let calibRun = null;
+
+  function calibSetIdle() {
+    const done = !!settings.calibAt;
+    const st = $('#calibState');
+    if (st) st.textContent = done ? 'calibrated ✓' : 'not calibrated yet';
+    const rb = $('#btnCalibReset');
+    if (rb) rb.hidden = !done;
+    const lb = $('#btnCalibStartLbl');
+    if (lb) lb.textContent = done ? 'Calibrate again' : 'Calibrate compass';
+    const live = $('#calibLive');
+    if (live) live.hidden = true;
+  }
+
+  function calibBindOrient() {
+    if (!orientBound) {
+      window.addEventListener('deviceorientation', onOrient, true);
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      orientBound = true;
+      return true; // bound only for this calibration run
+    }
+    return false;
+  }
+
+  function calibUnbindTemp(temp) {
+    const sw = $('#setCompass');
+    if (temp && !(sw && sw.checked)) {
+      window.removeEventListener('deviceorientation', onOrient, true);
+      window.removeEventListener('deviceorientationabsolute', onOrient, true);
+      orientBound = false;
+      heading = null;
+      headingSrc = null;
+      updateCompassUI();
+    }
+  }
+
+  function updateCalibDial(p, h) {
+    p = Math.max(0, Math.min(1, p));
+    const ring = $('#calibProg');
+    if (ring) ring.style.strokeDashoffset = String(CALIB_C * (1 - p));
+    const pct = $('#calibPct');
+    if (pct) pct.textContent = Math.round(p * 100) + '%';
+    const n = $('#calibNeedle');
+    if (n && h != null) n.setAttribute('transform', 'rotate(' + Math.round(h) + ' 60 60)');
+  }
+
+  async function startCalib() {
+    if (calibRun) { cancelCalib(); return; }
+    const DOE = window.DeviceOrientationEvent;
+    const hasMag = typeof window.Magnetometer === 'function';
+    if (!DOE && !hasMag) { toast('No sensors on this device', 'bad'); return; }
+    try {
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        const res = await DOE.requestPermission();
+        if (res === 'denied') { toast('Compass permission denied', 'bad'); return; }
+      }
+    } catch (e) { /* fall through — Android needs no prompt */ }
+
+    const temp = calibBindOrient();
+    const run = {
+      t0: Date.now(), temp, mag: null, magN: 0, lastMag: 0,
+      minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9, minZ: 1e9, maxZ: -1e9,
+      travel: 0, lastH: null, timer: 0,
+    };
+    try {
+      if (hasMag) {
+        run.mag = new Magnetometer({ frequency: 15 });
+        run.mag.addEventListener('reading', () => {
+          if (calibRun !== run) return;
+          const m = run.mag;
+          if (!m || !isFinite(m.x)) return;
+          run.magN++;
+          run.lastMag = Math.hypot(m.x, m.y, m.z);
+          if (m.x < run.minX) run.minX = m.x;
+          if (m.x > run.maxX) run.maxX = m.x;
+          if (m.y < run.minY) run.minY = m.y;
+          if (m.y > run.maxY) run.maxY = m.y;
+          if (m.z < run.minZ) run.minZ = m.z;
+          if (m.z > run.maxZ) run.maxZ = m.z;
+        });
+        run.mag.addEventListener('error', () => { /* rotation mode takes over */ });
+        run.mag.start();
+      }
+    } catch (e) { run.mag = null; }
+
+    calibRun = run;
+    $('#calibLive').hidden = false;
+    $('#btnCalibStartLbl').textContent = 'Cancel';
+    $('#calibState').textContent = 'calibrating…';
+    $('#calibHint').textContent = run.mag
+      ? 'Move your phone in a slow figure-8 — keep it flat, turn it over, until the ring fills'
+      : 'Rotate your phone in a wide figure-8 — turn it over side to side';
+    $('#calibMeta').textContent = run.mag ? 'reading field…' : 'waiting for motion…';
+    updateCalibDial(0, heading);
+    run.timer = setInterval(() => calibTick(run), 120);
+  }
+
+  function calibTick(run) {
+    if (calibRun !== run) return;
+    const el = Date.now() - run.t0;
+    const h = heading;
+    if (h != null) {
+      if (run.lastH != null) {
+        let d = Math.abs(norm360(h - run.lastH));
+        if (d > 180) d = 360 - d;
+        if (d < 90) run.travel += d; // ignore sensor jumps
+      }
+      run.lastH = h;
+    }
+    const useMag = run.magN > 0;
+    let p = 0;
+    if (useMag) {
+      const span = Math.max(run.maxX - run.minX, run.maxY - run.minY, run.maxZ - run.minZ);
+      p = Math.min(1, span / 60);
+      $('#calibMeta').textContent =
+        'span ' + Math.round(span) + '/60 µT · field ' + Math.round(run.lastMag) + ' µT';
+    } else {
+      p = Math.min(1, run.travel / 540);
+      $('#calibMeta').textContent = 'turned ' + Math.round(run.travel) + '° of 540°';
+    }
+    if (el < 2500) p = Math.min(p, (el / 2500) * 0.999); // never instant-complete
+    updateCalibDial(p, h);
+    if (p >= 1) finishCalib(run, true);
+    else if (el > 30000) finishCalib(run, p >= 0.55);
+  }
+
+  function finishCalib(run, ok) {
+    if (calibRun !== run) return;
+    clearInterval(run.timer);
+    if (run.mag) { try { run.mag.stop(); } catch (e) {} }
+    calibRun = null;
+    calibUnbindTemp(run.temp);
+    if (ok) {
+      settings.calibAt = Date.now();
+      saveSettings();
+      updateCalibDial(1, heading);
+      $('#calibState').textContent = 'calibrated ✓';
+      $('#btnCalibReset').hidden = false;
+      $('#btnCalibStartLbl').textContent = 'Calibrate again';
+      toast('Compass calibrated', 'good');
+      beep(980, 0.08, 0.05);
+      setTimeout(() => { $('#calibLive').hidden = true; }, 900);
+    } else {
+      $('#calibState').textContent = 'not enough motion — try again';
+      toast('Not enough motion — try the figure-8 again', 'bad');
+      setTimeout(calibSetIdle, 1800);
+    }
+    updateCompassUI();
+  }
+
+  function cancelCalib() {
+    const run = calibRun;
+    if (!run) return;
+    clearInterval(run.timer);
+    if (run.mag) { try { run.mag.stop(); } catch (e) {} }
+    calibRun = null;
+    calibUnbindTemp(run.temp);
+    calibSetIdle();
+    toast('Calibration cancelled');
   }
 
   // ---------------------------------------------------------- spots
@@ -2895,7 +3116,6 @@ input[type="range"] {
       els.findEmpty.hidden = false;
       els.findLive.hidden = true;
       if (els.distBox) els.distBox.classList.remove('near');
-      arriveSince = 0;
       return;
     }
     els.findEmpty.hidden = true;
@@ -2906,7 +3126,6 @@ input[type="range"] {
       lastCueBand = null;
       lastCueBucket = 0;
       arriveSpoke = false;
-      arriveSince = 0;
     }
 
     const hdg = currentHeading();
@@ -2921,12 +3140,9 @@ input[type="range"] {
       const dd = splitDist(dist);
       els.distVal.textContent = dd.v;
       els.distUnit.textContent = dd.u;
-      const ua = Math.round(userPos.acc);
-      els.accChip.textContent = ua >= 1000 ? '±' + (ua / 1000).toFixed(1) + 'km' : '±' + ua + 'm';
     } else {
       els.distVal.textContent = '–';
       els.distUnit.textContent = '';
-      els.accChip.textContent = '± –';
     }
 
     // ---- "almost there" pulse: within 20 m of the car
@@ -3086,18 +3302,6 @@ input[type="range"] {
     } else if (dist != null && dist <= 9 && !arriveSpoke) {
       arriveSpoke = true;
       speak('You are here');
-    }
-
-    // ---- arrival auto-detect: sit within 8 m for 12 s → found it
-    if (settings.autoArrival && dist != null && dist <= 8) {
-      if (!arriveSince) arriveSince = now;
-      if (now - arriveSince >= 12000) {
-        arriveSince = 0;
-        foundIt();
-        return;
-      }
-    } else {
-      arriveSince = 0;
     }
 
     drawRadar(dist, brg, hdg, spot);
@@ -3413,7 +3617,7 @@ input[type="range"] {
         '<div class="hist-thumb">' + thumb + '</div>' +
         '<div class="hist-mid">' +
           '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
-          '<span class="hm-sub">' + fmtTime(s.createdAt) + (s.acc ? ' · ±' + Math.round(s.acc) + 'm' : '') + '</span>' +
+          '<span class="hm-sub">' + fmtTime(s.createdAt) + '</span>' +
           (s.note ? '<span class="hm-note">' + esc(s.note) + '</span>' : '') +
         '</div>' +
         '<div class="hist-right">' +
@@ -3504,7 +3708,7 @@ input[type="range"] {
     renderPhotoPrev();
     syncTimerChips(s.timerEndsAt && s.timerEndsAt > Date.now() ? Math.round((s.timerEndsAt - Date.now()) / 60000) : 0);
     $('#sheetCoords').textContent = s.lat != null
-      ? coordStr(s.lat, s.lon) + (s.acc != null ? '  ·  ±' + Math.round(s.acc) + 'm' : '  ·  imported pin')
+      ? coordStr(s.lat, s.lon) + (s.acc == null || s.imported ? '  ·  imported pin' : '')
       : 'acquiring location…';
 
     // smart name suggestions from previous spots
@@ -3538,10 +3742,14 @@ input[type="range"] {
     if (pendingPhoto) {
       $('#photoImg').src = pendingPhoto;
       prev.hidden = false;
-      $('#btnPhotoLbl').textContent = 'change photo';
+      $('#btnPhotoLbl').textContent = 'Retake photo';
+      $('#btnPhotoSub').textContent = 'your parking photo is attached';
+      $('#btnPhoto').classList.add('has-photo');
     } else {
       prev.hidden = true;
-      $('#btnPhotoLbl').textContent = 'photograph your bay';
+      $('#btnPhotoLbl').textContent = 'Take a photo of your parking';
+      $('#btnPhotoSub').textContent = 'so you recognise it when you walk back';
+      $('#btnPhoto').classList.remove('has-photo');
     }
   }
 
@@ -3786,7 +3994,6 @@ input[type="range"] {
     const lines = [
       fmtTime(s.createdAt),
       s.lat != null ? coordStr(s.lat, s.lon) : 'location pending…',
-      s.acc != null ? 'accuracy ±' + Math.round(s.acc) + 'm' : '',
       liveNote || s.note || ''
     ].filter(Boolean);
     lines.forEach((t, i) => x.fillText(String(t).slice(0, 34), 60, 316 + i * 44));
@@ -4117,9 +4324,7 @@ input[type="range"] {
     $('#setSound').checked = soundOn;
     $('#setVibe').checked = settings.vibe;
     $('#setVoice').checked = settings.voice !== false;
-    $('#setArrival').checked = settings.autoArrival !== false;
-    $('#setCalib').value = settings.calib;
-    $('#calibVal').textContent = settings.calib + '°';
+    calibSetIdle();
     $('#setNotify').checked = settings.notify !== false;
     updateCompassUI();
     els.settings.hidden = false;
@@ -4238,21 +4443,12 @@ input[type="range"] {
     saveSettings();
     if (settings.voice) speak('Voice guidance on');
   });
-  $('#setArrival').addEventListener('change', (e) => {
-    settings.autoArrival = e.target.checked;
-    saveSettings();
-  });
-  $('#setCalib').addEventListener('input', (e) => {
-    settings.calib = Number(e.target.value);
-    $('#calibVal').textContent = settings.calib + '°';
-    saveSettings();
-  });
+  $('#btnCalibStart').addEventListener('click', startCalib);
   $('#btnCalibReset').addEventListener('click', () => {
-    settings.calib = 0;
-    $('#setCalib').value = 0;
-    $('#calibVal').textContent = '0°';
+    settings.calibAt = 0;
     saveSettings();
-    toast('Calibration reset');
+    calibSetIdle();
+    toast('Calibration cleared');
   });
   $('#setCompass').addEventListener('change', async (e) => {
     if (e.target.checked) {

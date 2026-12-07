@@ -1,0 +1,17 @@
+{
+  "name": "parkpath",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ParkPath — never forget where you parked. Zero-dependency, on-device parking finder.",
+  "scripts": {
+    "validate": "python3 scripts/validate.py",
+    "test": "node tests/smoke.js",
+    "test:e2e": "playwright test",
+    "lint:html": "html-validate index.html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "html-validate": "^9.7.2",
+    "jsdom": "^25.0.1"
+  }
+}

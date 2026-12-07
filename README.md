@@ -1,5 +1,7 @@
 # ParkPath 🅿️
 
+[![CI](https://github.com/jinosabu1999/ParkPath/actions/workflows/ci.yml/badge.svg)](https://github.com/jinosabu1999/ParkPath/actions/workflows/ci.yml)
+
 **Never forget where you parked.** One tap when you step out, a glowing compass arrow when you walk back, and a parking-meter timer that nags you before the ticket does.
 
 > 100% free · zero dependencies · no paid API, no paid library, no servers, no accounts.
@@ -11,7 +13,8 @@
 
 | Feature | What you get |
 |---|---|
-| **🧭 One-tap PARK** | Tap once — your GPS fix, photo, label and timer are saved in under a second. Revisit a familiar lot and it offers your old spot name ("Level 2 · Bay 42") automatically. |
+| **🛝 Slide-to-PARK** | One deliberate slide locks your GPS fix (no accidental pocket taps) — then a **parking-ticket sheet** with a torn perforation and "PARKED" stamp lets you name the bay, snap a photo, set the meter, and reuse old spot names with one tap. The home screen is a live dashboard: clock, place context, active-spot banner and daily stats. |
+| **🛰 Honest GPS status** | The header chip shows the true signal state — `gps ready`, `weak gps`, `locating…`, `location blocked`, `needs https`. **Tap it for a precise diagnosis** with the exact remedy, automatic retry after timeouts, and live reaction to permission changes. |
 | **🔦 Compass walk-back** | A live heading-up radar: distance in huge digits, a needle that points at your car, and a heading tape like an aircraft HUD. When you're facing the car it turns **green** and beeps. |
 | **📡 Distance mode** | No compass sensor? No problem. ParkPath watches whether you're getting **closer ↘** or going the **wrong way ↗** — works even in underground garages. |
 | **⏱ Parking meter** | Set 30m/1h/2h/4h when you park. A live countdown sits on the Find screen, and when it expires you get a notification, vibration and a one-tap **+15m** snooze. |
@@ -21,6 +24,7 @@
 | **📦 Export / import** | Backup everything as a JSON file. Move between phones with no account. |
 | **📴 Offline-first** | A service worker caches the whole app. In a concrete garage with zero bars, it still works — GPS doesn't need the network. |
 | **🔒 Private** | No analytics, no telemetry, no third-party requests. Your movements are nobody's business but yours. |
+| **🫧 iOS 27 Liquid Glass UI** | Floating glass tab bar with a morphing selection pill, minimize-on-scroll, darkened edges + specular highlights, springy sheets, segmented-control timer, and a Reduce Transparency accessibility fallback. |
 
 ## 🆓 The free pledge
 
@@ -51,7 +55,7 @@ Open it in mobile Chrome/Safari → **Share → Add to Home Screen**. It install
 ## 🧭 Browser notes
 
 * **iOS Safari** asks for motion permission the first time you tap *compass* — allow it, then hold the phone flat.
-* **Android Chrome** gives absolute compass heading out of the box; if the needle sits off, use the **calibration dial** in Settings.
+* **Android Chrome** gives absolute compass heading out of the box; if the needle sits off, run the **guided figure-8 calibration** in Settings — it reads the live magnetometer and tells you exactly when the sensor has seen enough of the field.
 * No sensor at all? You'll be in **distance mode** (closer / wrong-way guidance) — still gets you back to the car.
 * Vibration is Android-only (iOS blocks it); notifications on iOS need the installed PWA.
 
