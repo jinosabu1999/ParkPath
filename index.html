@@ -204,6 +204,25 @@ body {
   margin-top: 7px;
   letter-spacing: 0;
 }
+.quick-places { display: flex; gap: 9px; margin: 14px 0 10px; }
+.quick-place-chip {
+  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--line); color: var(--text);
+  font: 700 13px var(--sans); box-shadow: var(--spec), var(--edge);
+}
+.quick-place-chip small { font: 600 10px var(--sans); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.quick-place-chip .ico { color: var(--blue); }
+.quick-place-chip.qp-office .ico { color: var(--green); }
+.quick-place-chip:active { transform: scale(.97); }
+.category-filters { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px 12px; scrollbar-width: none; }
+.category-filters::-webkit-scrollbar { display: none; }
+.category-filter {
+  flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px;
+  color: var(--dim); background: var(--glass); font: 650 11px var(--sans); cursor: pointer;
+}
+.category-filter[aria-pressed="true"] { color: var(--text); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); }
+.category-filter .filter-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: currentColor; }
 
 .section-head {
   display: flex;
@@ -484,6 +503,8 @@ body {
   gap: 8px;
 }
 .recent-row {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -541,6 +562,9 @@ body {
 .find-empty { text-align: center; padding: 46px 20px 20px; }
 .find-empty .beacon { display: flex; justify-content: center; margin-bottom: 16px; }
 .find-empty .beacon svg { animation: beaconFloat 3.4s ease-in-out infinite; }
+body.battery-saver .find-empty .beacon svg,
+body.battery-saver .slab-car svg,
+body.battery-saver .hud-arc-fill { animation: none !important; transition-duration: 0.01ms !important; }
 @keyframes beaconFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
@@ -931,7 +955,10 @@ body {
 .hist-menu {
   position: fixed;
   z-index: 70;
-  min-width: 172px;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 16px));
+  max-height: min(68vh, calc(100dvh - 104px));
+  overflow-y: auto;
   padding: 6px;
   border-radius: 14px;
   background: rgba(18, 22, 33, 0.97);
@@ -961,6 +988,15 @@ body {
 .hist-menu-item:active { background: rgba(255, 255, 255, 0.08); }
 .hist-menu-item.danger { color: var(--red); }
 .hist-menu-item.danger:active { background: rgba(255, 90, 90, 0.14); }
+.hist-menu-label { padding: 8px 12px 4px; color: var(--dim); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.hist-menu-item.menu-category { padding-left: 14px; font-size: 13px; }
+.hist-menu-item.menu-category.selected { color: var(--amber); background: rgba(255,176,32,.09); }
+.menu-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cat); box-shadow: 0 0 8px color-mix(in srgb, var(--cat) 55%, transparent); }
+.hist-item.holding::after, .recent-row.holding::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255,176,32,.22), rgba(255,176,32,.06));
+  transform-origin: left center; animation: histhold .55s linear forwards;
+}
 .hist-item.active-spot {
   border-color: rgba(255, 176, 32, 0.42);
   background: linear-gradient(180deg, rgba(255, 176, 32, 0.10), rgba(20, 24, 37, 0.64));
@@ -979,6 +1015,26 @@ body {
   box-shadow: var(--spec);
 }
 .hist-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cat-street { --cat: #56B7FF; }
+.cat-mall { --cat: #D78BFF; }
+.cat-airport { --cat: #FFB020; }
+.cat-office { --cat: #3DFFA0; }
+.spot-category, .category-badge {
+  display: inline-flex; align-items: center; gap: 5px; width: max-content; margin-top: 4px;
+  border: 1px solid color-mix(in srgb, var(--cat, #56B7FF) 46%, transparent);
+  border-radius: 999px; padding: 2px 7px; color: var(--cat, #56B7FF);
+  background: color-mix(in srgb, var(--cat, #56B7FF) 12%, transparent);
+  font-size: 10px; font-weight: 700; line-height: 1.25; letter-spacing: .02em;
+}
+.category-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rr-thumb.cat-street { color: #56B7FF !important; background: rgba(86,183,255,.12); }
+.rr-thumb.cat-mall { color: #D78BFF !important; background: rgba(215,139,255,.12); }
+.rr-thumb.cat-airport { color: #FFB020 !important; background: rgba(255,176,32,.12); }
+.rr-thumb.cat-office { color: #3DFFA0 !important; background: rgba(61,255,160,.12); }
+.hist-thumb.cat-street { color: #56B7FF; background: rgba(86,183,255,.12); }
+.hist-thumb.cat-mall { color: #D78BFF; background: rgba(215,139,255,.12); }
+.hist-thumb.cat-airport { color: #FFB020; background: rgba(255,176,32,.12); }
+.hist-thumb.cat-office { color: #3DFFA0; background: rgba(61,255,160,.12); }
 
 .hist-mid { flex: 1; min-width: 0; }
 .hist-mid strong {
@@ -1142,7 +1198,7 @@ body {
   color: var(--dim);
   margin-bottom: 7px;
 }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   width: 100%;
   background: var(--field);
   border: 1px solid var(--line);
@@ -1156,7 +1212,7 @@ body {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field input::placeholder, .field textarea::placeholder { color: rgba(154, 163, 184, 0.55); }
-.field input:focus, .field textarea:focus {
+.field input:focus, .field textarea:focus, .field select:focus {
   border-color: rgba(255, 176, 32, 0.65);
   box-shadow: 0 0 0 3.5px rgba(255, 176, 32, 0.18);
 }
@@ -1268,6 +1324,10 @@ body {
 }
 .dock-btn:active { transform: scale(0.93); }
 .dock-btn .ic { font-size: 19px; line-height: 1; }
+.dock-icon-pair { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 22px; }
+.dock-icon-pair .ico { width: 19px; height: 19px; }
+.dock-icon-pair .photo-mark,
+.dock-icon-pair .download-mark { color: inherit; }
 .dock-btn.danger { color: var(--red); border-color: rgba(255, 90, 90, 0.35); background: var(--red-soft); }
 
 /* ---- parking ticket ---- */
@@ -1374,6 +1434,9 @@ body {
   border-bottom: 1px solid var(--hair);
 }
 .set-row:last-child { border-bottom: none; }
+.quick-place-setting { gap: 8px; }
+.quick-place-setting .row-text { flex: 1; min-width: 0; }
+.quick-place-setting .row-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set-row.column { flex-direction: column; align-items: stretch; }
 .set-row strong { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .set-row span { display: block; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
@@ -1608,7 +1671,7 @@ input[type="range"] {
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
 .form-grid .field { margin-bottom: 0; min-width: 0; }
 .field span { margin-bottom: 5px; font-size: 12px; }
-.field input, .field textarea { padding: 10px 12px; font-size: 15px; border-radius: 13px; }
+.field input, .field textarea, .field select { padding: 10px 12px; font-size: 15px; border-radius: 13px; }
 .name-chips { margin: -2px 0 9px; display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .name-chips::-webkit-scrollbar { display: none; }
 .name-chips button { flex: none; }
@@ -1800,6 +1863,7 @@ input[type="range"] {
 <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3V7M6.5 7l.9 12a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.9-12M10 11v6M14 11v6"/></g></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.8 4.8L19.5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h2.2l1.5-2.3h7.6l1.5 2.3h2.2a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-8a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13.7" r="3.3"/></g></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.8" width="18" height="16.4" rx="2.4"/><circle cx="8.2" cy="9" r="1.5"/><path d="m4.5 17 4.3-4.3a1.8 1.8 0 0 1 2.5 0l2 2 1.7-1.7a1.8 1.8 0 0 1 2.5 0l2 2"/></g></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 2.1"/></g></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -1876,6 +1940,8 @@ input[type="range"] {
     </button>
 
     <p class="tagline">Where did I park?<span>One deliberate slide — it's remembered.</span></p>
+
+    <div class="quick-places" id="quickPlaces" role="group" aria-label="Quick park places" hidden></div>
 
     <div class="park-slab" id="parkSlab">
       <div class="slab-head">
@@ -1978,6 +2044,7 @@ input[type="range"] {
         <div class="spot-info">
           <strong id="spotName">Unnamed spot</strong>
           <span id="spotMeta">–</span>
+          <span id="spotCategory" class="spot-category cat-street">Street</span>
         </div>
         <div class="spot-mini-acts">
           <button id="btnEditSpot" class="icon-btn sm" aria-label="Edit spot" title="Edit"><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-pen"/></svg></button>
@@ -1997,8 +2064,9 @@ input[type="range"] {
   <section id="viewHistory" class="view">
     <div class="hist-head">
       <h2>History</h2>
-      <span class="hist-hint">hold a spot to delete</span>
+      <span class="hist-hint">hold a spot for actions</span>
     </div>
+    <div class="category-filters" id="categoryFilters" role="group" aria-label="Filter by spot category"></div>
     <div id="histList" class="hist-list"><p class="empty">No spots yet.</p></div>
   </section>
 
@@ -2045,11 +2113,20 @@ input[type="range"] {
         <span>Name your spot</span>
         <input id="fName" type="text" maxlength="40" placeholder="Level 2 · Bay 42" autocomplete="off">
       </label>
-      <label class="field">
-        <span>Note</span>
-        <input id="fNote" type="text" maxlength="160" placeholder="Next to the lift">
+        <label class="field">
+          <span>Note</span>
+          <input id="fNote" type="text" maxlength="160" placeholder="Next to the lift">
+        </label>
+      </div>
+      <label class="field category-field">
+        <span>Place category</span>
+        <select id="fCategory" aria-label="Place category">
+          <option value="street">Street</option>
+          <option value="mall">Mall</option>
+          <option value="airport">Airport</option>
+          <option value="office">Office</option>
+        </select>
       </label>
-    </div>
     <div id="nameChips" class="name-chips" hidden></div>
 
     <div class="photo-row compact">
@@ -2086,7 +2163,7 @@ input[type="range"] {
       <div class="dock">
         <button id="btnNavigate" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-walk"/></svg><span>walk</span></button>
         <button id="btnShare" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>share</span></button>
-        <button id="btnExportImg" class="dock-btn"><svg class="ico" viewBox="0 0 24 24"><use href="#i-imagedl"/></svg><span>image</span></button>
+        <button id="btnExportImg" class="dock-btn" type="button" aria-label="Download spot image" title="Download spot image"><span class="dock-icon-pair" aria-hidden="true"><svg class="ico photo-mark" viewBox="0 0 24 24"><use href="#i-photo"/></svg><svg class="ico download-mark" viewBox="0 0 24 24"><use href="#i-down"/></svg></span><span>image</span></button>
       </div>
     </div>
   </div>
@@ -2113,6 +2190,11 @@ input[type="range"] {
         <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe"/></svg></span>
         <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
         <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg></span>
+        <div class="row-text"><strong>Battery-saver guidance</strong><span>slower radar refresh and steadier compass</span></div>
+        <label class="switch"><input type="checkbox" id="setBatterySaver"><i></i></label>
       </div>
       <div class="set-row">
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
@@ -2178,6 +2260,22 @@ input[type="range"] {
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
         <div class="row-text"><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
         <label class="switch"><input type="checkbox" id="setCompass"><i></i></label>
+      </div>
+    </div>
+
+    <div class="set-label">Quick-park places</div>
+    <div class="set-group">
+      <div class="set-row quick-place-setting">
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+        <div class="row-text"><strong>Home</strong><span id="homePlaceStatus">Not saved</span></div>
+        <button id="saveHomeHere" class="btn tiny ghost" type="button">save here</button>
+        <button id="clearHomePlace" class="icon-btn sm" type="button" aria-label="Clear Home place" hidden><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="set-row quick-place-setting">
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+        <div class="row-text"><strong>Office</strong><span id="officePlaceStatus">Not saved</span></div>
+        <button id="saveOfficeHere" class="btn tiny ghost" type="button">save here</button>
+        <button id="clearOfficePlace" class="icon-btn sm" type="button" aria-label="Clear Office place" hidden><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
       </div>
     </div>
 
@@ -2250,11 +2348,8 @@ input[type="range"] {
 </div>
 
 <!-- ============ HISTORY LONG-PRESS MENU ============ -->
-<div id="histMenu" class="hist-menu" hidden>
-  <button type="button" id="histMenuDel" class="hist-menu-item danger">
-    <svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>
-    Delete spot
-  </button>
+<div id="histMenu" class="hist-menu" hidden role="menu" aria-label="Parked spot actions">
+  <div id="histMenuActions"></div>
   <button type="button" id="histMenuCancel" class="hist-menu-item">Cancel</button>
 </div>
 
@@ -2349,10 +2444,20 @@ input[type="range"] {
 
   // ---------------------------------------------------------- settings
   const settings = Object.assign(
-    { sound: true, vibe: true, calibAt: 0, voice: true, notify: true, beacon: false },
+    { sound: true, vibe: true, calibAt: 0, voice: true, notify: true, beacon: false, batterySaver: false },
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
+  let quickPlaces = loadJSON('parkpath.quickPlaces', {});
+  if (!quickPlaces || typeof quickPlaces !== 'object') quickPlaces = {};
+  const saveQuickPlaces = () => saveJSON('parkpath.quickPlaces', quickPlaces);
+  const CATEGORIES = {
+    street: { label: 'Street', color: '#56B7FF' },
+    mall: { label: 'Mall', color: '#D78BFF' },
+    airport: { label: 'Airport', color: '#FFB020' },
+    office: { label: 'Office', color: '#3DFFA0' }
+  };
+  let historyCategory = 'all';
 
   // ---------------------------------------------------------- vehicles (car profiles)
   let cars = loadJSON('parkpath.cars', []);
@@ -2557,6 +2662,7 @@ input[type="range"] {
   let lastTrend = null;
   let lastTrendAt = 0;
   let rafId = 0;
+  let rafTimer = 0;
   let view = 'park';
 
   // history distance buffer for trend (no-compass fallback)
@@ -2584,6 +2690,7 @@ input[type="range"] {
     carsSub: $('#carsSub'),
     distBox: $('#distBox'),
     hud: $('#findHud'),
+    spotCategory: $('#spotCategory'),
     btnSoundLbl: $('#btnSoundLbl'),
     btnCompassLbl: $('#btnCompassLbl'),
     slab: $('#parkSlab'),
@@ -3077,11 +3184,19 @@ input[type="range"] {
       h = (360 - e.alpha) % 360;                        // Android absolute
     }
     if (h == null) return;
-    heading = norm360(h); // OS-calibrated heading — the guided figure-8 flow tunes the sensor itself
+    const raw = norm360(h);
+    // Low-power mode uses a stable circular low-pass; keep raw events during the
+    // calibration wizard so a full turn is measured immediately and accurately.
+    if (settings.batterySaver && !calibRun && heading != null) {
+      const delta = norm180(raw - heading);
+      heading = norm360(heading + delta * 0.16);
+    } else {
+      heading = raw;
+    }
     headingSrc = 'compass';
     headingTs = Date.now();
-    // noise window for the auto-calibration nudge
-    hdgSamples.push({ t: Date.now(), h: heading });
+    // noise window for the auto-calibration nudge uses sensor values before smoothing
+    hdgSamples.push({ t: Date.now(), h: raw });
     while (hdgSamples.length > 1 && Date.now() - hdgSamples[0].t > 8000) hdgSamples.shift();
   }
 
@@ -3338,7 +3453,8 @@ input[type="range"] {
       note: '',
       photo: null,
       timerEndsAt: null,
-      place: old && old.name ? old.name : ''
+      place: old && old.name ? old.name : '',
+      category: 'street'
     };
 
     spots.push(spot);
@@ -3381,17 +3497,25 @@ input[type="range"] {
 
   // ---------------------------------------------------------- find loop
   function startLoop() {
-    if (rafId) return;
+    if (rafId || rafTimer) return;
     const tick = () => {
-      rafId = requestAnimationFrame(tick);
-      if (view !== 'find') { beaconTick(); return; } // stops the beacon off-screen
+      rafId = 0;
+      if (view !== 'find') { beaconTick(); return; }
       updateFind();
+      if (settings.batterySaver) {
+        // Low-power mode drops from display-rate to about 2.5 radar redraws/sec.
+        rafTimer = setTimeout(() => { rafTimer = 0; rafId = requestAnimationFrame(tick); }, 400);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
     };
     rafId = requestAnimationFrame(tick);
   }
   function stopLoop() {
     if (rafId) cancelAnimationFrame(rafId);
+    if (rafTimer) clearTimeout(rafTimer);
     rafId = 0;
+    rafTimer = 0;
   }
 
   function currentHeading() {
@@ -3546,6 +3670,11 @@ input[type="range"] {
       els.findPhotoBtn.hidden = true;
     }
     els.spotName.textContent = spot.name || 'Unnamed spot';
+    const cat = CATEGORIES[spot.category] || CATEGORIES.street;
+    if (els.spotCategory) {
+      els.spotCategory.textContent = cat.label;
+      els.spotCategory.className = 'spot-category cat-' + (CATEGORIES[spot.category] ? spot.category : 'street');
+    }
     const when = new Date(spot.createdAt);
     els.spotMeta.textContent =
       (spot.name ? '' : 'parked ') +
@@ -3774,10 +3903,12 @@ input[type="range"] {
         ctx.stroke();
       }
 
+      // target pin inherits the selected spot category color
+      const pinColor = (CATEGORIES[spot.category] || CATEGORIES.street).color;
       // target dot (pulsing)
-      const pulse = 1 + 0.18 * Math.sin(Date.now() / 280);
-      ctx.fillStyle = col;
-      ctx.shadowColor = col;
+      const pulse = 1 + 0.12 * Math.sin(Date.now() / (settings.batterySaver ? 700 : 280));
+      ctx.fillStyle = pinColor;
+      ctx.shadowColor = pinColor;
       ctx.shadowBlur = 14 * dpr;
       ctx.beginPath();
       ctx.arc(tx, ty, 6 * dpr * pulse, 0, Math.PI * 2);
@@ -3851,9 +3982,88 @@ input[type="range"] {
     renderCars();
   }
 
+  let quickPlacesSig = null;
+  function renderQuickPlaces() {
+    const wrap = $('#quickPlaces');
+    if (!wrap) return;
+    const keys = ['home', 'office'].filter((k) => quickPlaces[k] &&
+      Number.isFinite(Number(quickPlaces[k].lat)) && Number.isFinite(Number(quickPlaces[k].lon)));
+    const sig = keys.map((k) => k + ':' + quickPlaces[k].lat + ',' + quickPlaces[k].lon + ':' + (quickPlaces[k].name || '')).join('|') || 'empty';
+    if (sig === quickPlacesSig) return;
+    quickPlacesSig = sig;
+    wrap.hidden = !keys.length;
+    wrap.innerHTML = keys.map((k) => {
+      const label = k === 'home' ? 'Home' : 'Office';
+      return '<button type="button" class="quick-place-chip qp-' + k + '" data-quick-place="' + k + '" aria-label="Quick park at ' + label + '">' +
+        '<svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>' +
+        '<span>' + label + '</span><small>park</small></button>';
+    }).join('');
+  }
+
+  function updateQuickPlaceSettings() {
+    for (const k of ['home', 'office']) {
+      const q = quickPlaces[k];
+      const status = document.getElementById(k + 'PlaceStatus');
+      const suffix = k === 'home' ? 'Home' : 'Office';
+      const clear = document.getElementById('clear' + suffix + 'Place');
+      const save = document.getElementById('save' + suffix + 'Here');
+      if (status) status.textContent = q ? (Number(q.lat).toFixed(4) + ', ' + Number(q.lon).toFixed(4)) : 'Not saved';
+      if (clear) clear.hidden = !q;
+      if (save) save.textContent = q ? 'replace here' : 'save here';
+    }
+  }
+
+  function saveQuickPlaceFromCoords(key, lat, lon, sourceName) {
+    const label = key === 'home' ? 'Home' : 'Office';
+    quickPlaces[key] = { lat: Number(lat), lon: Number(lon), name: sourceName || label, updatedAt: Date.now() };
+    saveQuickPlaces();
+    renderQuickPlaces();
+    updateQuickPlaceSettings();
+    toast(label + ' saved as a quick-park place', 'good');
+  }
+
+  function saveQuickPlaceHere(key) {
+    if (!userPos || Date.now() - (userPos.ts || 0) > 60000 || !Number.isFinite(userPos.lat) || !Number.isFinite(userPos.lon)) {
+      toast('Waiting for a GPS fix — try again in a moment', 'bad');
+      startGeo();
+      return;
+    }
+    saveQuickPlaceFromCoords(key, userPos.lat, userPos.lon, key === 'home' ? 'Home' : 'Office');
+  }
+
+  async function quickPark(key) {
+    const q = quickPlaces[key];
+    if (!q || !Number.isFinite(Number(q.lat)) || !Number.isFinite(Number(q.lon))) {
+      toast('Save this quick place in Settings first', 'bad');
+      return;
+    }
+    if (parkBusy) return;
+    parkBusy = true;
+    const isOffice = key === 'office';
+    const spot = {
+      id: uid(), carId: currentCarId,
+      lat: Number(q.lat), lon: Number(q.lon), acc: null, locPending: false,
+      createdAt: Date.now(), foundAt: null,
+      name: isOffice ? 'Office' : 'Home', note: '', photo: null,
+      timerEndsAt: null, place: isOffice ? 'Office' : 'Home',
+      category: isOffice ? 'office' : 'street', quickPlace: key
+    };
+    spots.push(spot);
+    activeId = spot.id;
+    parkBusy = false;
+    breadcrumb = [];
+    renderAll();
+    switchView('find'); // show guidance immediately; IndexedDB persists in the background
+    dbPut(spot).catch(() => {});
+    beep(980, 0.1, 0.05);
+    vibrate(40);
+    toast((isOffice ? 'Office' : 'Home') + ' parked — walking guidance ready', 'good');
+  }
+
   // park screen chrome: live clock, place context, active banner, stats
   function renderParkChrome() {
     if (!els.ctxTime) return;
+    renderQuickPlaces();
     els.ctxTime.textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
     let place = 'Locating…';
@@ -3911,18 +4121,21 @@ input[type="range"] {
       }
       return;
     }
-    const sig = list.map((s) => s.id + '|' + relTime(s.createdAt) + '|' + (s.name || '')).join(';') +
+    const sig = list.map((s) => s.id + '|' + relTime(s.createdAt) + '|' + (s.name || '') + '|' + (s.category || 'street')).join(';') +
       (userPos ? '|' + Math.round(userPos.lat * 2000) + ',' + Math.round(userPos.lon * 2000) : '');
     if (sig === recentSig) return;
     recentSig = sig;
     els.recentList.innerHTML = list.map((s) => {
       const d = (userPos && s.lat != null) ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
       const dd = d != null ? splitDist(d) : null;
-      return '<button class="recent-row" data-id="' + s.id + '">' +
-        '<span class="rr-thumb">' + (s.photo ? '<img src="' + s.photo + '" alt="">' : '<svg class="ico" viewBox="0 0 24 24" style="color:#FFB020"><use href="#i-pin"/></svg>') + '</span>' +
+      const catKey = CATEGORIES[s.category] ? s.category : 'street';
+      const cat = CATEGORIES[catKey];
+      return '<button class="recent-row" data-id="' + s.id + '" data-category="' + catKey + '">' +
+        '<span class="rr-thumb cat-' + catKey + '">' + (s.photo ? '<img src="' + s.photo + '" alt="">' : '<svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg>') + '</span>' +
         '<span class="rr-mid">' +
         '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
         '<span class="rr-meta">' + relTime(s.createdAt) + '</span>' +
+        '<span class="category-badge cat-' + catKey + '">' + cat.label + '</span>' +
         '</span>' +
         (dd ? '<span class="rr-dist">' + dd.v + dd.u + '</span>' : '') +
         '<svg class="ico sm rr-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>' +
@@ -3932,45 +4145,56 @@ input[type="range"] {
 
   let histSig = '';
 
+  function renderCategoryFilters() {
+    const el = $('#categoryFilters');
+    if (!el) return;
+    const options = [['all', 'All', '']].concat(Object.keys(CATEGORIES).map((k) => [k, CATEGORIES[k].label, k]));
+    el.innerHTML = options.map(([key, label, dot]) =>
+      '<button type="button" class="category-filter" data-category-filter="' + key + '" aria-pressed="' + (historyCategory === key) + '">' +
+      (dot ? '<span class="filter-dot cat-' + dot + '" style="color:' + CATEGORIES[dot].color + '"></span>' : '') + label + '</button>'
+    ).join('');
+  }
+
   function renderHistory() {
-    const list = sortedSpots();
-    if (!list.length) {
-      if (histSig !== 'empty') {
-        histSig = 'empty';
-        els.histList.innerHTML = '<p class="empty">No spots yet — park once and it’ll show up here.</p>';
+    const all = sortedSpots();
+    renderCategoryFilters();
+    const list = historyCategory === 'all' ? all : all.filter((s) => (CATEGORIES[s.category] ? s.category : 'street') === historyCategory);
+    if (!all.length || !list.length) {
+      const key = !all.length ? 'empty' : 'filtered-' + historyCategory;
+      if (histSig !== key) {
+        histSig = key;
+        els.histList.innerHTML = '<p class="empty">' + (!all.length ? 'No spots yet — park once and it’ll show up here.' : 'No ' + esc(CATEGORIES[historyCategory].label.toLowerCase()) + ' spots yet.') + '</p>';
       }
       return;
     }
-    const sig = list.map((s) =>
-      s.id + '|' + s.name + '|' + (s.foundAt ? 1 : 0) + '|' + (s.timerEndsAt || 0) + '|' +
+    const sig = historyCategory + '|' + list.map((s) =>
+      s.id + '|' + s.name + '|' + (s.category || 'street') + '|' + (s.foundAt ? 1 : 0) + '|' + (s.timerEndsAt || 0) + '|' +
       (s.id === activeId) + '|' + (s.photo ? 1 : 0) + '|' + (s.note || '')
     ).join(';') + (userPos ? '|' + Math.round(userPos.lat * 500) + ',' + Math.round(userPos.lon * 500) : '');
     if (sig === histSig) return;
     histSig = sig;
     els.histList.innerHTML = list.map((s) => {
       const isActive = s.id === activeId;
+      const catKey = CATEGORIES[s.category] ? s.category : 'street';
+      const cat = CATEGORIES[catKey];
       const d = (userPos && s.lat != null) ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
       const dd = d != null ? splitDist(d) : null;
       let badge = '';
       if (isActive) badge = '<span class="badge active">ACTIVE</span>';
       else if (s.foundAt) badge = '<span class="badge found">found</span>';
       if (s.timerEndsAt && s.timerEndsAt > Date.now() && !isActive) badge += '<span class="badge meter">⏱</span>';
-
       const thumb = s.photo
         ? '<img src="' + s.photo + '" alt="">'
-        : (isActive ? '🚗' : '📍');
-
-      return '<button class="hist-item' + (isActive ? ' active-spot' : '') + '" data-id="' + s.id + '">' +
-        '<div class="hist-thumb">' + thumb + '</div>' +
+        : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>';
+      return '<button class="hist-item' + (isActive ? ' active-spot' : '') + '" data-id="' + s.id + '" data-category="' + catKey + '">' +
+        '<div class="hist-thumb cat-' + catKey + '">' + thumb + '</div>' +
         '<div class="hist-mid">' +
           '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
           '<span class="hm-sub">' + fmtTime(s.createdAt) + '</span>' +
+          '<span class="category-badge cat-' + catKey + '">' + cat.label + '</span>' +
           (s.note ? '<span class="hm-note">' + esc(s.note) + '</span>' : '') +
         '</div>' +
-        '<div class="hist-right">' +
-          (dd ? '<span class="hist-dist">' + dd.v + dd.u + '</span>' : '') +
-          badge +
-        '</div>' +
+        '<div class="hist-right">' + (dd ? '<span class="hist-dist">' + dd.v + dd.u + '</span>' : '') + badge + '</div>' +
       '</button>';
     }).join('');
   }
@@ -4113,6 +4337,7 @@ input[type="range"] {
     if (!s) return closeSheet();
     s.name = $('#fName').value.trim();
     s.note = $('#fNote').value.trim();
+    s.category = CATEGORIES[$('#fCategory').value] ? $('#fCategory').value : 'street';
     s.photo = pendingPhoto;
     if (pendingTimerMin > 0) s.timerEndsAt = Date.now() + pendingTimerMin * 60000;
     else s.timerEndsAt = null;
@@ -4601,8 +4826,22 @@ input[type="range"] {
     startGeo();
   });
 
+  // home-screen one-tap quick-park, plus category filter chips
+  $('#quickPlaces').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-quick-place]');
+    if (b) quickPark(b.dataset.quickPlace);
+  });
+  $('#categoryFilters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-category-filter]');
+    if (!b) return;
+    historyCategory = b.dataset.categoryFilter;
+    histSig = '';
+    renderHistory();
+  });
+
   // recent + history delegation
   els.recentList.addEventListener('click', (e) => {
+    if (lpFired) { lpFired = false; return; }
     const b = e.target.closest('[data-id]');
     if (b) openSheet(b.dataset.id, false);
   });
@@ -4612,65 +4851,98 @@ input[type="range"] {
     if (b) openSheet(b.dataset.id, false);
   });
 
-  // long-press a history row → delete it (with confirm)
-  let lpTimer = 0, lpId = null, lpFired = false, lpStart = null;
+  // Long-press a recent/history parked card to reveal contextual actions.
+  let lpTimer = 0, lpId = null, lpFired = false, lpStart = null, lpAnchor = null;
+  let lpMenuId = null;
   function lpClear() {
     clearTimeout(lpTimer); lpTimer = 0;
-    if (lpId) {
-      const holding = els.histList.querySelector('.hist-item.holding');
-      if (holding) holding.classList.remove('holding');
-    }
-    lpId = null; lpStart = null;
+    if (lpAnchor) lpAnchor.classList.remove('holding');
+    lpId = null; lpStart = null; lpAnchor = null;
   }
-  els.histList.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('.hist-item');
-    if (!b || (e.button != null && e.button !== 0)) return;
-    lpId = b.dataset.id; lpFired = false;
-    lpStart = { x: e.clientX, y: e.clientY };
-    b.classList.add('holding');
-    clearTimeout(lpTimer);
-    lpTimer = setTimeout(() => {
-      lpTimer = 0;
-      lpFired = true;
-      b.classList.remove('holding');
-      const id = lpId; lpId = null; lpStart = null;
-      vibrate([25, 35, 25]);
-      openHistMenu(id, b);
-    }, 550);
-  });
-  els.histList.addEventListener('pointermove', (e) => {
-    if (!lpTimer || !lpStart) return;
-    if (Math.abs(e.clientX - lpStart.x) > 12 || Math.abs(e.clientY - lpStart.y) > 12) lpClear();
-  });
-  els.histList.addEventListener('pointerup', lpClear);
-  els.histList.addEventListener('pointercancel', lpClear);
-  els.histList.addEventListener('pointerleave', lpClear);
-  els.histList.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.hist-item')) e.preventDefault();
-  });
+  function bindSpotLongPress(container, selector) {
+    container.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest(selector);
+      if (!card || (e.button != null && e.button !== 0)) return;
+      lpId = card.dataset.id; lpFired = false; lpAnchor = card;
+      lpStart = { x: e.clientX, y: e.clientY };
+      card.classList.add('holding');
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(() => {
+        lpTimer = 0; lpFired = true;
+        const id = lpId, anchor = lpAnchor;
+        if (anchor) anchor.classList.remove('holding');
+        lpId = null; lpStart = null; lpAnchor = null;
+        vibrate([25, 35, 25]);
+        openSpotMenu(id, anchor);
+      }, 550);
+    });
+    container.addEventListener('pointermove', (e) => {
+      if (!lpTimer || !lpStart) return;
+      if (Math.abs(e.clientX - lpStart.x) > 12 || Math.abs(e.clientY - lpStart.y) > 12) lpClear();
+    });
+    container.addEventListener('pointerup', lpClear);
+    container.addEventListener('pointercancel', lpClear);
+    container.addEventListener('pointerleave', lpClear);
+    container.addEventListener('contextmenu', (e) => {
+      if (e.target.closest(selector)) e.preventDefault();
+    });
+  }
+  bindSpotLongPress(els.histList, '.hist-item');
+  bindSpotLongPress(els.recentList, '.recent-row');
 
-  // popup menu → Delete asks for final confirmation
-  let lpMenuId = null;
-  function openHistMenu(id, anchor) {
+  function openSpotMenu(id, anchor) {
+    const s = spots.find((x) => x.id === id);
+    if (!s || !anchor) return;
     lpMenuId = id;
+    const catKey = CATEGORIES[s.category] ? s.category : 'street';
+    const actions = $('#histMenuActions');
+    actions.innerHTML =
+      '<button type="button" class="hist-menu-item" data-spot-action="edit">Edit spot</button>' +
+      '<button type="button" class="hist-menu-item" data-spot-action="walk">Walk to this spot</button>' +
+      (!s.foundAt ? '<button type="button" class="hist-menu-item" data-spot-action="found">Mark found</button>' : '') +
+      '<button type="button" class="hist-menu-item" data-spot-action="home">Save as Home</button>' +
+      '<button type="button" class="hist-menu-item" data-spot-action="office">Save as Office</button>' +
+      '<div class="hist-menu-label">Category</div>' +
+      Object.keys(CATEGORIES).map((k) => '<button type="button" class="hist-menu-item menu-category ' + (k === catKey ? 'selected' : '') + '" data-spot-category="' + k + '"><i class="menu-dot cat-' + k + '"></i>' + CATEGORIES[k].label + '</button>').join('') +
+      '<button type="button" class="hist-menu-item danger" data-spot-action="delete"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>Delete spot</button>';
     const m = $('#histMenu');
     m.hidden = false;
     const r = anchor.getBoundingClientRect();
     const mw = m.offsetWidth, mh = m.offsetHeight;
-    let left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    const left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    const tabsTop = document.querySelector('.tabs')?.getBoundingClientRect().top || window.innerHeight;
+    const bottomSafe = Math.min(window.innerHeight - 96, tabsTop - 14); // leave the floating tab bar clear
     let top = r.bottom + 6;
-    if (top + mh > window.innerHeight - 80) top = Math.max(8, r.top - mh - 6);
+    if (top + mh > bottomSafe) top = r.top - mh - 6;
     m.style.left = left + 'px';
-    m.style.top = top + 'px';
+    m.style.top = Math.max(8, Math.min(top, bottomSafe - mh)) + 'px';
   }
   function closeHistMenu() {
     $('#histMenu').hidden = true;
     lpMenuId = null;
   }
-  $('#histMenuDel').addEventListener('click', () => {
+  $('#histMenuActions').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-spot-action], [data-spot-category]');
     const id = lpMenuId;
+    const s = spots.find((x) => x.id === id);
+    if (!b || !s) return;
+    if (b.dataset.spotCategory) {
+      s.category = b.dataset.spotCategory;
+      closeHistMenu();
+      await saveSpot(s);
+      return;
+    }
+    const action = b.dataset.spotAction;
     closeHistMenu();
-    if (id) confirmDeleteById(id);
+    if (action === 'edit') openSheet(id, false);
+    else if (action === 'walk') await navigateTo(id);
+    else if (action === 'found') {
+      if (activeId === id) await foundIt();
+      else { s.foundAt = Date.now(); await saveSpot(s); toast('Marked found', 'good'); }
+    } else if (action === 'home' || action === 'office') {
+      if (s.lat == null || s.lon == null) { toast('This spot has no saved GPS coordinates', 'bad'); return; }
+      saveQuickPlaceFromCoords(action, s.lat, s.lon, s.name || (action === 'home' ? 'Home' : 'Office'));
+    } else if (action === 'delete') confirmDeleteById(id);
   });
   $('#histMenuCancel').addEventListener('click', closeHistMenu);
   document.addEventListener('pointerdown', (e) => {
@@ -4744,12 +5016,22 @@ input[type="range"] {
     $('#setVibe').checked = settings.vibe;
     $('#setVoice').checked = settings.voice !== false;
     $('#setBeacon').checked = settings.beacon === true;
+    $('#setBatterySaver').checked = settings.batterySaver === true;
     calibSetIdle();
     $('#setNotify').checked = settings.notify !== false;
+    updateQuickPlaceSettings();
     updateCompassUI();
     els.settings.hidden = false;
   });
   $$('[data-close="settings"]').forEach((b) => b.addEventListener('click', () => { els.settings.hidden = true; }));
+  $('#saveHomeHere').addEventListener('click', () => saveQuickPlaceHere('home'));
+  $('#saveOfficeHere').addEventListener('click', () => saveQuickPlaceHere('office'));
+  $('#clearHomePlace').addEventListener('click', () => {
+    delete quickPlaces.home; saveQuickPlaces(); renderQuickPlaces(); updateQuickPlaceSettings(); toast('Home quick place cleared');
+  });
+  $('#clearOfficePlace').addEventListener('click', () => {
+    delete quickPlaces.office; saveQuickPlaces(); renderQuickPlaces(); updateQuickPlaceSettings(); toast('Office quick place cleared');
+  });
 
   // ---- car picker: switch / rename / delete / add
   $$('[data-close="carPick"]').forEach((b) => b.addEventListener('click', () => { $('#carPick').hidden = true; }));
@@ -4860,6 +5142,12 @@ input[type="range"] {
     beaconTick();
     if (settings.beacon) toast('Stereo direction beacon on — soft pings indicate left or right', 'good');
   });
+  $('#setBatterySaver').addEventListener('change', (e) => {
+    settings.batterySaver = e.target.checked;
+    saveSettings();
+    document.body.classList.toggle('battery-saver', settings.batterySaver);
+    toast(settings.batterySaver ? 'Battery-saver guidance on · radar updates slowly' : 'Battery-saver guidance off');
+  });
   $('#setVibe').addEventListener('change', (e) => {
     settings.vibe = e.target.checked;
     saveSettings();
@@ -4876,7 +5164,9 @@ input[type="range"] {
     $('#setVibe').checked = settings.vibe;
     $('#setVoice').checked = settings.voice !== false;
     $('#setBeacon').checked = settings.beacon === true;
+    $('#setBatterySaver').checked = settings.batterySaver === true;
     $('#setNotify').checked = settings.notify !== false;
+    updateQuickPlaceSettings();
     updateCompassUI();
     els.settings.hidden = false;
     els.calibNudge.hidden = true;
@@ -4969,6 +5259,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- boot
   async function boot() {
+    document.body.classList.toggle('battery-saver', settings.batterySaver === true);
     buildBezel();
     spots = await dbAll();
     // vehicles: ensure a profile exists + tag legacy spots, then persist the tag
@@ -5025,5 +5316,5 @@ input[type="range"] {
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6640c4559ee7feb',t:'MTc5NjY1MTkzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6640c4559ee7feb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
