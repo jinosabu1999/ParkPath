@@ -212,15 +212,16 @@ body {
   margin-bottom: 10px;
 }
 .section-head h3 {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--dim);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 .link {
   background: none; border: none;
-  color: var(--amber); font-size: 14px; font-weight: 600;
+  color: var(--amber); font-size: 13.5px; font-weight: 700;
   cursor: pointer; font-family: var(--sans);
+  display: inline-flex; align-items: center; gap: 3px;
 }
 .link:active { opacity: 0.6; }
 
@@ -435,56 +436,103 @@ body {
 @keyframes knobspin { 50% { transform: translateX(var(--sx, 0)) scale(0.94); } }
 
 /* stats strip */
+/* departure stats — three glass tiles */
 .stats-strip {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 16px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--dim);
-  letter-spacing: 0.02em;
 }
-.stats-strip b { color: var(--amber); font-weight: 700; }
-.stats-strip .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line); }
-
-/* recent cards */
-.recent-list {
+.stat-tile {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-}
-.recent-list::-webkit-scrollbar { display: none; }
-.recent-card {
-  flex: none;
-  width: 150px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px 9px;
+  border-radius: 14px;
   background: var(--glass);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
   box-shadow: var(--spec), var(--edge);
-  padding: 11px 13px;
+}
+.stat-tile b {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat-tile span {
+  font-size: 9.5px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* recent spots — full-width rows */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--spec), var(--edge);
   text-align: left;
   cursor: pointer;
   color: var(--text);
   font-family: var(--sans);
   transition: transform 0.14s var(--spring), border-color 0.15s;
 }
-.recent-card:active { transform: scale(0.965); border-color: rgba(255, 176, 32, 0.45); }
-.recent-card .rc-name {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 600;
+.recent-row:active { transform: scale(0.98); border-color: rgba(255, 176, 32, 0.45); }
+.rr-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 17px;
+  overflow: hidden;
+}
+.rr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rr-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rr-mid strong {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.recent-card .rc-meta { display: block; font-size: 11px; color: var(--dim); margin-top: 3px; font-family: var(--mono); }
+.rr-meta { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.rr-dist {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+.rr-chev { flex: none; color: rgba(255, 255, 255, 0.3); }
 
 .empty { color: var(--dim); font-size: 13.5px; text-align: center; padding: 20px 8px; }
 
@@ -597,59 +645,58 @@ body {
   pointer-events: none;
 }
 
-/* heading tape — a ribbon cut across the lower lens (must beat .tape-wrap's position) */
-.tape-wrap.hud-tape {
+/* compass rose bezel — ticks + cardinals rotating inside the lens */
+.hud-bezel {
   position: absolute;
-  left: 11%; right: 11%; bottom: 18px;
-  height: 30px;
-  margin: 0;
-  z-index: 3;
-  border-radius: 10px;
-}
-.tape-wrap {
-  position: relative;
-  height: 34px;
-  margin-top: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--glass);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  box-shadow: var(--spec);
-}
-.tape {
-  position: absolute;
-  top: 0; left: 0;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  will-change: transform;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
 }
-.tape .tick {
-  position: absolute;
-  top: 6px;
-  width: 1px;
-  height: 8px;
-  background: var(--dim);
-  opacity: 0.6;
+#bezelRing {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
 }
-.tape .tick.major { height: 12px; top: 4px; opacity: 1; background: var(--text); }
-.tape .tlabel {
-  position: absolute;
-  top: 15px;
-  transform: translateX(-50%);
+.bz-tick {
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.bz-tick.major { stroke: rgba(255, 255, 255, 0.55); stroke-width: 2.6; }
+.bz-card {
   font-family: var(--mono);
-  font-size: 10px;
-  color: var(--dim);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--dim);
+  text-anchor: middle;
+  dominant-baseline: middle;
 }
-.tape .tlabel.card { color: var(--amber); font-weight: 700; }
-.tape-center {
+.bz-card.n { fill: #FF5A5A; }
+.bz-index {
+  fill: var(--amber);
+  filter: drop-shadow(0 0 5px rgba(255, 176, 32, 0.85));
+}
+.heading-val {
   position: absolute;
-  left: 50%; top: 0; bottom: 0;
-  width: 2px;
+  top: 22px;
+  left: 50%;
   transform: translateX(-50%);
-  background: var(--amber);
-  box-shadow: 0 0 10px rgba(255, 176, 32, 0.9);
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+  background: rgba(10, 13, 21, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  pointer-events: none;
+  white-space: nowrap;
 }
+.heading-val[hidden] { display: none; }
 
 /* ---- copy under the lens ---- */
 .hud-copy { text-align: center; margin-top: 15px; }
@@ -1396,6 +1443,8 @@ input[type="range"] {
 .calib-hint { font-size: 12px; color: var(--dim); line-height: 1.45; }
 .calib-acts { display: flex; gap: 8px; align-items: center; padding: 4px 0 6px; }
 .calib-start { flex: 1; justify-content: center; gap: 8px; }
+/* label/icon must stay dark-on-amber (some card rules tint spans dim) */
+.btn.calib-start, .btn.calib-start span, .btn.calib-start svg { color: #191104; }
 
 .about {
   text-align: center;
@@ -1476,9 +1525,9 @@ input[type="range"] {
 
 /* ================= accessibility ================= */
 @media (prefers-reduced-transparency: reduce) {
-  .top, .tabs, .sheet, .toast, .recent-card, .hist-item, .spot-mini,
+  .top, .tabs, .sheet, .toast, .recent-row, .stat-tile, .hist-item, .spot-mini,
   .btn.ghost, .btn:not(.primary), .chip, .icon-btn, .set-group,
-  .tape-wrap, .hist-thumb, .park-slab, .logo, .find-hint,
+  .hist-thumb, .park-slab, .logo, .find-hint,
   .active-banner, .slide-track {
     background-color: var(--solid) !important;
     backdrop-filter: none !important;
@@ -1719,7 +1768,7 @@ input[type="range"] {
 
 /* --- micro-interaction pass --- */
 .chip:active, .timer-chips button:active, .tab:active,
-.recent-card:active, .hist-card:active, .name-chips button:active { transform: scale(0.95); }
+.hist-card:active, .name-chips button:active { transform: scale(0.95); }
 .switch:active i { transform: scale(0.94); }
 .btn.hero.saved {
   background: linear-gradient(180deg, #8AFFD0 0%, #3DFFA0 60%, #22E08A 100%);
@@ -1889,18 +1938,28 @@ input[type="range"] {
     </div>
 
     <div id="findLive" hidden>
-      <!-- one instrument: sonar HUD = distance + radar + needle + heading tape -->
+      <!-- one instrument: sonar HUD = distance + radar + needle + compass rose -->
       <div class="hud" id="findHud">
         <svg class="hud-arc" viewBox="0 0 300 300" aria-hidden="true">
           <circle class="hud-arc-bg" cx="150" cy="150" r="141"/>
           <circle class="hud-arc-fill" cx="150" cy="150" r="141"/>
         </svg>
         <canvas id="radar"></canvas>
+        <svg class="hud-bezel" viewBox="0 0 300 300" aria-hidden="true">
+          <g id="bezelRing">
+            <g class="bz-ticks"></g>
+            <text class="bz-card n" x="150" y="37">N</text>
+            <text class="bz-card" x="263" y="150">E</text>
+            <text class="bz-card" x="150" y="263">S</text>
+            <text class="bz-card" x="37" y="150">W</text>
+          </g>
+          <path class="bz-index" d="M144 7 H156 L150 18 Z"/>
+        </svg>
+        <div id="headingVal" class="heading-val" hidden>—</div>
         <div class="hud-core">
           <div class="dist" id="distBox"><span id="distVal">–</span><span id="distUnit" class="dist-u">m</span></div>
         </div>
         <div id="findHint" class="find-hint">…</div>
-        <div class="tape-wrap hud-tape" id="tapeWrap" hidden><div class="tape" id="tape"></div><div class="tape-center"></div></div>
       </div>
 
       <div class="hud-copy">
@@ -2533,8 +2592,6 @@ input[type="range"] {
     findPhotoBtn: $('#findPhotoBtn'),
     radar: $('#radar'),
     findHint: $('#findHint'),
-    tapeWrap: $('#tapeWrap'),
-    tape: $('#tape'),
     spotName: $('#spotName'),
     spotMeta: $('#spotMeta'),
     btnCompass: $('#btnCompass'),
@@ -2582,6 +2639,50 @@ input[type="range"] {
   }
 
   // spoken guidance (Web Speech API — built into the browser, zero cost)
+  // ---- voice guidance: choose the best sounding voice available.
+  // Chrome loads voices async (voiceschanged) and the default is often an
+  // old robotic system voice — score every candidate and prefer modern ones.
+  let bestVoice = null;
+  function scoreVoice(v) {
+    const n = String(v.name || '').toLowerCase();
+    let s = 0;
+    if (/natural|neural|premium|enhanced|siri|aria|jenny|guy|ava|samantha|eloquence/.test(n)) s += 120;
+    if (/google/.test(n)) s += 70;
+    if (/online|network|cloud/.test(n) || v.localService === false) s += 35;
+    if (/india/.test(n) || v.lang === 'en-IN') s += 40;
+    else if (/united kingdom|uk english/.test(n) || v.lang === 'en-GB') s += 20;
+    if (/female/.test(n)) s += 8;
+    if (/compact|espeak|pico|ktos|festival|flite|unitron|micro|legacy/.test(n)) s -= 90;
+    if (v.lang && !/^en/i.test(v.lang)) s -= 300;
+    return s;
+  }
+  function refreshVoice() {
+    try {
+      const vs = window.speechSynthesis.getVoices() || [];
+      if (!vs.length) return;
+      const en = vs.filter((v) => /^en/i.test(v.lang || ''));
+      const pool = en.length ? en : vs;
+      let best = null;
+      let bs = -Infinity;
+      for (const v of pool) {
+        const s = scoreVoice(v);
+        if (s > bs) { bs = s; best = v; }
+      }
+      if (best) bestVoice = best;
+    } catch (e) {}
+  }
+  try {
+    if ('speechSynthesis' in window) {
+      refreshVoice();
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoice);
+      let tries = 0;
+      const iv = setInterval(() => {
+        refreshVoice();
+        if (bestVoice || ++tries > 20) clearInterval(iv);
+      }, 500);
+    }
+  } catch (e) {}
+
   function speak(text) {
     if (!settings.voice || !('speechSynthesis' in window) || !text) return;
     try {
@@ -2589,9 +2690,14 @@ input[type="range"] {
       if (text === lastSpeakText && now - lastSpeakAt < 8000) return;
       if (now - lastSpeakAt < 1600) return;
       window.speechSynthesis.cancel();
+      if (!bestVoice) refreshVoice();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.05;
-      u.pitch = 1;
+      if (bestVoice) {
+        u.voice = bestVoice;
+        u.lang = bestVoice.lang || 'en-IN';
+      }
+      u.rate = 1.02;
+      u.pitch = 1.05;
       u.volume = 1;
       window.speechSynthesis.speak(u);
       lastSpeakAt = now;
@@ -2810,6 +2916,19 @@ input[type="range"] {
     }
   }
 
+  function setCompassOff() {
+    if (orientBound) {
+      window.removeEventListener('deviceorientation', onOrient, true);
+      window.removeEventListener('deviceorientationabsolute', onOrient, true);
+      orientBound = false;
+    }
+    heading = null;
+    headingSrc = null;
+    headingTs = 0;
+    updateCompassUI();
+    toast('Compass off');
+  }
+
   function onOrient(e) {
     let h = null;
     if (e.webkitCompassHeading != null && !isNaN(e.webkitCompassHeading)) {
@@ -2828,13 +2947,14 @@ input[type="range"] {
   }
 
   function updateCompassUI() {
-    const on = compassFresh();
+    const fresh = compassFresh();
     const sensorKnown = orientBound || !!window.DeviceOrientationEvent;
-    els.btnCompass.classList.toggle('on', on);
-    if (els.btnCompassLbl) els.btnCompassLbl.textContent = on ? 'live' : 'compass';
+    // pressed state mirrors the sensor switch: on = listening, off = deactivated
+    els.btnCompass.classList.toggle('on', orientBound);
+    if (els.btnCompassLbl) els.btnCompassLbl.textContent = orientBound ? (fresh ? 'live' : 'on') : 'compass';
     const stateEl = $('#compassState');
     if (stateEl) {
-      stateEl.textContent = on ? 'live · ' + headingSrc + ' heading'
+      stateEl.textContent = fresh ? 'live · ' + headingSrc + ' heading'
         : orientBound ? 'listening…'
         : sensorKnown ? 'not enabled' : 'no sensor on this device';
     }
@@ -3216,22 +3336,18 @@ input[type="range"] {
       }
     }
 
-    // ---- mode chip
+    // ---- mode chip + compass rose
     if (hdg != null && headingSrc === 'compass') {
       els.modeChip.textContent = 'compass';
       els.modeChip.className = 'chip chip-ok';
-      els.tapeWrap.hidden = false;
-      positionTape(hdg);
     } else if (hdg != null) {
       els.modeChip.textContent = 'walk heading';
       els.modeChip.className = 'chip chip-ok';
-      els.tapeWrap.hidden = false;
-      positionTape(hdg);
     } else {
       els.modeChip.textContent = 'distance mode';
       els.modeChip.className = 'chip chip-warn';
-      els.tapeWrap.hidden = true;
     }
+    updateBezel(hdg);
 
     // ---- timer
     if (spot.timerEndsAt) {
@@ -3437,31 +3553,26 @@ input[type="range"] {
       const aligned = hdg != null && Math.abs(norm180(brg - hdg)) <= 10;
       const col = aligned ? '#3DFFA0' : '#FFB020';
 
-      // needle
-      if (hdg != null) {
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 3 * dpr;
-        ctx.lineCap = 'round';
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 10 * dpr;
-        ctx.beginPath();
-        const [ex, ey] = px(a, Math.max(rT, 34 * dpr));
-        ctx.moveTo(Math.sin(a) * 20 * dpr, -Math.cos(a) * 20 * dpr);
-        ctx.lineTo(ex, ey);
-        ctx.stroke();
-        // arrowhead triangle at the tip
-        const head = 11 * dpr;
-        const tipX = ex, tipY = ey;
-        const back1 = a + Math.PI - 0.5;
-        const back2 = a + Math.PI + 0.5;
+      // big tapered compass needle — points at the car; north-up when no heading
+      {
+        const tipR = Math.max(rT, 54 * dpr);
+        const tailR = 24 * dpr;
+        const halfW = 9.5 * dpr;
+        const perp = a + Math.PI / 2;
         ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 16 * dpr;
         ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX + Math.sin(back1) * head, tipY - Math.cos(back1) * head);
-        ctx.lineTo(tipX + Math.sin(back2) * head, tipY - Math.cos(back2) * head);
+        ctx.moveTo(Math.sin(a) * tipR, -Math.cos(a) * tipR);
+        ctx.lineTo(Math.sin(perp) * halfW, -Math.cos(perp) * halfW);
+        ctx.lineTo(Math.sin(a + Math.PI) * tailR, -Math.cos(a + Math.PI) * tailR);
+        ctx.lineTo(Math.sin(a - Math.PI / 2) * halfW, -Math.cos(a - Math.PI / 2) * halfW);
         ctx.closePath();
         ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(7, 10, 16, 0.85)';
+        ctx.lineWidth = 1.6 * dpr;
+        ctx.stroke();
       }
 
       // target dot (pulsing)
@@ -3496,36 +3607,42 @@ input[type="range"] {
     ctx.restore();
   }
 
-  // ---------------------------------------------------------- heading tape
-  function buildTape() {
-    const ppd = 4; // px per degree
-    const off = 90; // tape starts at -90° so low headings never run off the left edge
-    const frag = document.createDocumentFragment();
-    for (let d = -90; d <= 810; d += 15) {
-      const major = norm360(d) % 45 === 0;
-      const tick = document.createElement('div');
-      tick.className = 'tick' + (major ? ' major' : '');
-      tick.style.left = (d + off) * ppd + 'px';
-      frag.appendChild(tick);
-      if (major) {
-        const lbl = document.createElement('div');
-        lbl.className = 'tlabel';
-        const card = norm360(d) % 90 === 0;
-        if (card) lbl.classList.add('card');
-        lbl.textContent = card ? ['N', 'E', 'S', 'W'][(norm360(d) / 90) % 4] : String(norm360(d));
-        lbl.style.left = (d + off) * ppd + 'px';
-        frag.appendChild(lbl);
-      }
+  // ---------------------------------------------------------- compass rose bezel
+  function buildBezel() {
+    const g = document.querySelector('#bezelRing .bz-ticks');
+    if (!g || g.childNodes.length) return;
+    let d = '';
+    for (let a = 0; a < 360; a += 10) {
+      const major = a % 45 === 0;
+      const r1 = major ? 138 : 134;
+      const r2 = major ? 124 : 128;
+      const rad = a * Math.PI / 180;
+      const sn = Math.sin(rad), cs = Math.cos(rad);
+      d += '<line class="bz-tick' + (major ? ' major' : '') + '"' +
+        ' x1="' + (150 + sn * r1).toFixed(1) + '" y1="' + (150 - cs * r1).toFixed(1) +
+        '" x2="' + (150 + sn * r2).toFixed(1) + '" y2="' + (150 - cs * r2).toFixed(1) + '"/>';
     }
-    els.tape.style.width = 900 * ppd + 'px';
-    els.tape.appendChild(frag);
+    g.innerHTML = d;
   }
 
-  function positionTape(hdg) {
-    const ppd = 4;
-    const w = els.tapeWrap.clientWidth;
-    const x = w / 2 - (norm360(hdg) + 90) * ppd;
-    els.tape.style.transform = 'translateX(' + x + 'px)';
+  function cardinalOf(hdg) {
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return dirs[Math.round(norm360(hdg) / 45) % 8];
+  }
+
+  function updateBezel(hdg) {
+    const ring = $('#bezelRing');
+    const badge = $('#headingVal');
+    if (ring) ring.style.transform = 'rotate(' + (hdg != null ? -norm360(hdg) : 0) + 'deg)';
+    if (badge) {
+      if (hdg != null) {
+        badge.hidden = false;
+        const t = cardinalOf(hdg) + ' · ' + Math.round(norm360(hdg)) + '°';
+        if (badge.textContent !== t) badge.textContent = t;
+      } else {
+        badge.hidden = true;
+      }
+    }
   }
 
   // ---------------------------------------------------------- render
@@ -3576,12 +3693,11 @@ input[type="range"] {
     const sig = today + '|' + week + '|' + lastTxt;
     if (els.statsStrip.dataset.sig !== sig) {
       els.statsStrip.dataset.sig = sig;
+      const lastVal = lastTxt === '—' ? '—' : lastTxt.replace(' ago', '');
       els.statsStrip.innerHTML =
-        '<span><b>' + today + '</b> parked today</span>' +
-        '<span class="dot"></span>' +
-        '<span><b>' + week + '</b> this week</span>' +
-        '<span class="dot"></span>' +
-        '<span>last ' + lastTxt + '</span>';
+        '<div class="stat-tile"><b>' + today + '</b><span>parked today</span></div>' +
+        '<div class="stat-tile"><b>' + week + '</b><span>this week</span></div>' +
+        '<div class="stat-tile"><b>' + esc(lastVal) + '</b><span>last park</span></div>';
     }
   }
 
@@ -3603,9 +3719,14 @@ input[type="range"] {
     els.recentList.innerHTML = list.map((s) => {
       const d = (userPos && s.lat != null) ? haversine(userPos.lat, userPos.lon, s.lat, s.lon) : null;
       const dd = d != null ? splitDist(d) : null;
-      return '<button class="recent-card" data-id="' + s.id + '">' +
-        '<span class="rc-name">' + esc(s.name || '📍 Unnamed spot') + '</span>' +
-        '<span class="rc-meta">' + relTime(s.createdAt) + (dd ? ' · ' + dd.v + dd.u : '') + '</span>' +
+      return '<button class="recent-row" data-id="' + s.id + '">' +
+        '<span class="rr-thumb">' + (s.photo ? '<img src="' + s.photo + '" alt="">' : '<svg class="ico" viewBox="0 0 24 24" style="color:#FFB020"><use href="#i-pin"/></svg>') + '</span>' +
+        '<span class="rr-mid">' +
+        '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
+        '<span class="rr-meta">' + relTime(s.createdAt) + '</span>' +
+        '</span>' +
+        (dd ? '<span class="rr-dist">' + dd.v + dd.u + '</span>' : '') +
+        '<svg class="ico sm rr-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>' +
         '</button>';
     }).join('');
   }
@@ -4361,7 +4482,11 @@ input[type="range"] {
 
   // find actions
   els.btnFound.addEventListener('click', foundIt);
-  els.btnCompass.addEventListener('click', enableCompass);
+  els.btnCompass.addEventListener('click', async () => {
+    // toggle: tap once to activate, again to deactivate
+    if (orientBound) setCompassOff();
+    else await enableCompass();
+  });
   els.btnSound.addEventListener('click', () => {
     soundOn = !soundOn;
     settings.sound = soundOn;
@@ -4549,16 +4674,7 @@ input[type="range"] {
       const ok = await enableCompass();
       if (!ok) e.target.checked = false;
     } else {
-      if (orientBound) {
-        window.removeEventListener('deviceorientation', onOrient, true);
-        window.removeEventListener('deviceorientationabsolute', onOrient, true);
-        orientBound = false;
-      }
-      heading = null;
-      headingSrc = null;
-      headingTs = 0;
-      updateCompassUI();
-      toast('Compass off');
+      setCompassOff();
     }
   });
   $('#setNotify').addEventListener('change', async (e) => {
@@ -4633,7 +4749,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- boot
   async function boot() {
-    buildTape();
+    buildBezel();
     spots = await dbAll();
     // vehicles: ensure a profile exists + tag legacy spots, then persist the tag
     const tagged = ensureCars(spots);
@@ -4688,6 +4804,6 @@ input[type="range"] {
 })();
 
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a663d4504f9d7237',t:'MTc5NjY0OTY0Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a663d4504f9d7237',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
