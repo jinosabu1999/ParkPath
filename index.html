@@ -1966,8 +1966,10 @@ input[type="range"] {
         <div id="dirText" class="dir">getting fix…</div>
         <div class="hud-pills">
           <span id="modeChip" class="chip chip-dim">sensor…</span>
+          <span id="etaChip" class="chip chip-dim" hidden>≈ 1 min walk</span>
           <span id="timerChip" class="chip chip-dim" hidden>⏱ –</span>
           <button id="btnAdd15" class="chip chip-action" hidden>+15m</button>
+          <button id="calibNudge" class="chip chip-warn" hidden>noisy heading — calibrate</button>
         </div>
       </div>
 
@@ -2116,6 +2118,11 @@ input[type="range"] {
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
         <div class="row-text"><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
         <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
+        <div class="row-text"><strong>Stereo direction beacon</strong><span>soft left/right pings toward your car</span></div>
+        <label class="switch"><input type="checkbox" id="setBeacon"><i></i></label>
       </div>
       <div class="set-row">
         <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
@@ -2342,7 +2349,7 @@ input[type="range"] {
 
   // ---------------------------------------------------------- settings
   const settings = Object.assign(
-    { sound: true, vibe: true, calibAt: 0, voice: true, notify: true },
+    { sound: true, vibe: true, calibAt: 0, voice: true, notify: true, beacon: false },
     loadJSON('parkpath.settings', {})
   );
   const saveSettings = () => saveJSON('parkpath.settings', settings);
@@ -2554,6 +2561,17 @@ input[type="range"] {
 
   // history distance buffer for trend (no-compass fallback)
   const trail = [];
+  // smarter walk-back extras: breadcrumb, stereo beacon, haptics, ETA, calib nudge
+  let breadcrumb = [];
+  let bcSpotId = null;
+  let beaconTimer = 0;
+  let lastGuidance = { dist: null, brg: null, hdg: null };
+  let lastHapticAt = 0;
+  let hapticFlip = false;
+  let hdgSamples = [];
+  let lastNudgeCheck = 0;
+  let calibNudgeShown = false;
+  let nudgeHideTimer = 0;
 
   // ---------------------------------------------------------- dom
   const els = {
@@ -2584,6 +2602,8 @@ input[type="range"] {
     distUnit: $('#distUnit'),
     dirText: $('#dirText'),
     modeChip: $('#modeChip'),
+    etaChip: $('#etaChip'),
+    calibNudge: $('#calibNudge'),
     timerChip: $('#timerChip'),
     btnAdd15: $('#btnAdd15'),
     findEmpty: $('#findEmpty'),
@@ -2638,6 +2658,106 @@ input[type="range"] {
     if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
   }
 
+  // ---- stereo beacon: soft sonar blip that pans toward the car -------------
+  function beaconBlip(pan) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(760, t0);
+      o.frequency.exponentialRampToValueAtTime(540, t0 + 0.16);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+      o.connect(g);
+      if (audioCtx.createStereoPanner) {
+        const p = audioCtx.createStereoPanner();
+        p.pan.value = Math.max(-0.9, Math.min(0.9, pan || 0));
+        g.connect(p);
+        p.connect(audioCtx.destination);
+      } else {
+        g.connect(audioCtx.destination);
+      }
+      o.start(t0);
+      o.stop(t0 + 0.22);
+    } catch (e) {}
+  }
+
+  function beaconTick() {
+    const active = view === 'find' && soundOn && settings.beacon && lastGuidance.dist != null &&
+      lastGuidance.dist > 6 && !!activeSpot();
+    if (!active) {
+      if (beaconTimer) { clearInterval(beaconTimer); beaconTimer = 0; }
+      return;
+    }
+    if (beaconTimer) return;
+    beaconTimer = setInterval(() => {
+      const g = lastGuidance;
+      if (view !== 'find' || !soundOn || !settings.beacon || g.dist == null || g.dist <= 6 || !activeSpot()) {
+        clearInterval(beaconTimer);
+        beaconTimer = 0;
+        return;
+      }
+      const pan = g.hdg != null && g.brg != null
+        ? Math.sin(rad(norm180(g.brg - g.hdg)))
+        : 0;
+      beaconBlip(pan);
+    }, 1200);
+  }
+
+  // ---- directional haptics: feel which way to turn --------------------------
+  function hapticGuide(dist, brg, hdg, now) {
+    if (!settings.vibe || dist == null || dist <= 9 || brg == null || hdg == null) return;
+    if (now - lastHapticAt < 3000) return;
+    const off = norm180(brg - hdg);
+    const a = Math.abs(off);
+    if (a <= 15) {
+      // straight ahead — gentle tick, every other cycle so it stays quiet
+      hapticFlip = !hapticFlip;
+      if (hapticFlip) { vibrate(18); lastHapticAt = now; }
+    } else if (off > 15) {
+      vibrate(75);              // one firm pulse → car is right
+      lastHapticAt = now;
+    } else {
+      vibrate([25, 55, 25]);    // double tap → car is left
+      lastHapticAt = now;
+    }
+  }
+
+  // ---- auto-calibration nudge: noisy heading → offer the wizard -------------
+  function calibNudgeCheck(now) {
+    if (calibNudgeShown || !els.calibNudge || !orientBound || !compassFresh()) return;
+    if (now - lastNudgeCheck < 1000) return;
+    lastNudgeCheck = now;
+    const calibrated = settings.calibAt && Date.now() - settings.calibAt < 30 * 86400000;
+    if (calibrated || !userPos) return;
+    const still = trail.filter((p) => now - p.t < 8000);
+    // Don't interpret an intentional turn while walking as sensor noise.
+    if (still.length >= 2 &&
+        haversine(still[0].lat, still[0].lon, still[still.length - 1].lat, still[still.length - 1].lon) > 3) return;
+    if (hdgSamples.length < 6) return;
+    // circular dispersion of the last ~8s of heading samples
+    let sx = 0, sy = 0;
+    for (const s of hdgSamples) {
+      const r = rad(s.h);
+      sx += Math.cos(r);
+      sy += Math.sin(r);
+    }
+    const n = hdgSamples.length;
+    const rbar = Math.hypot(sx, sy) / n;
+    if (rbar >= 0.999 || rbar <= 0) return;
+    const stdDeg = Math.sqrt(-2 * Math.log(rbar)) * 180 / Math.PI;
+    if (stdDeg < 16) return;
+    calibNudgeShown = true;
+    els.calibNudge.hidden = false;
+    clearTimeout(nudgeHideTimer);
+    nudgeHideTimer = setTimeout(() => { els.calibNudge.hidden = true; }, 15000);
+  }
+
   // spoken guidance (Web Speech API — built into the browser, zero cost)
   // ---- voice guidance: choose the best sounding voice available.
   // Chrome loads voices async (voiceschanged) and the default is often an
@@ -2690,14 +2810,17 @@ input[type="range"] {
       if (text === lastSpeakText && now - lastSpeakAt < 8000) return;
       if (now - lastSpeakAt < 1600) return;
       window.speechSynthesis.cancel();
-      if (!bestVoice) refreshVoice();
+      refreshVoice(); // use the newest device voice list, not a stale cached choice
       const u = new SpeechSynthesisUtterance(text);
       if (bestVoice) {
         u.voice = bestVoice;
         u.lang = bestVoice.lang || 'en-IN';
       }
-      u.rate = 1.02;
-      u.pitch = 1.05;
+      // Slower articulation is clearer outdoors and over phone speakers.
+      // Voices are device-provided; always choose the highest-quality English
+      // voice currently installed/available, and fall back to system default.
+      u.rate = 0.94;
+      u.pitch = 1.0;
       u.volume = 1;
       window.speechSynthesis.speak(u);
       lastSpeakAt = now;
@@ -2767,6 +2890,23 @@ input[type="range"] {
     // trail for wrong-way detection
     trail.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
     while (trail.length > 2 && Date.now() - trail[0].t > 12000) trail.shift();
+
+    // breadcrumb for the find HUD (long-lived, capped)
+    if (view === 'find') {
+      const act = activeSpot();
+      const actId = act ? act.id : null;
+      if (actId !== bcSpotId) { breadcrumb = []; bcSpotId = actId; }
+      if (act) {
+        const last = breadcrumb[breadcrumb.length - 1];
+        if (!last) {
+          breadcrumb.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
+        } else if (Date.now() - last.t > 10000 ||
+                   haversine(last.lat, last.lon, userPos.lat, userPos.lon) > 4) {
+          breadcrumb.push({ t: Date.now(), lat: userPos.lat, lon: userPos.lon });
+          if (breadcrumb.length > 90) breadcrumb.shift();
+        }
+      }
+    }
 
     // attach / refine the active spot's location as better fixes arrive
     const sp = activeSpot();
@@ -2940,6 +3080,9 @@ input[type="range"] {
     heading = norm360(h); // OS-calibrated heading — the guided figure-8 flow tunes the sensor itself
     headingSrc = 'compass';
     headingTs = Date.now();
+    // noise window for the auto-calibration nudge
+    hdgSamples.push({ t: Date.now(), h: heading });
+    while (hdgSamples.length > 1 && Date.now() - hdgSamples[0].t > 8000) hdgSamples.shift();
   }
 
   function compassFresh() {
@@ -3241,7 +3384,7 @@ input[type="range"] {
     if (rafId) return;
     const tick = () => {
       rafId = requestAnimationFrame(tick);
-      if (view !== 'find') return;
+      if (view !== 'find') { beaconTick(); return; } // stops the beacon off-screen
       updateFind();
     };
     rafId = requestAnimationFrame(tick);
@@ -3263,6 +3406,11 @@ input[type="range"] {
       els.findEmpty.hidden = false;
       els.findLive.hidden = true;
       if (els.distBox) els.distBox.classList.remove('near');
+      if (els.etaChip) els.etaChip.hidden = true;
+      if (els.calibNudge) els.calibNudge.hidden = true;
+      breadcrumb = [];
+      lastGuidance = { dist: null, brg: null, hdg: null };
+      beaconTick();
       return;
     }
     els.findEmpty.hidden = true;
@@ -3294,6 +3442,30 @@ input[type="range"] {
 
     // ---- "almost there" pulse: within 20 m of the car
     if (els.distBox) els.distBox.classList.toggle('near', dist != null && dist > 6 && dist <= 20);
+
+    // ---- live guidance extras
+    lastGuidance = { dist, brg, hdg };
+    beaconTick();
+    hapticGuide(dist, brg, hdg, now);
+    calibNudgeCheck(now);
+    if (els.etaChip) {
+      if (dist != null && dist > 6) {
+        const recent = trail.filter((p) => now - p.t <= 9000);
+        let pace = 1.2; // comfortable default; adapt to recent walking speed
+        if (recent.length >= 2) {
+          const a = recent[0], b = recent[recent.length - 1];
+          const dt = (b.t - a.t) / 1000;
+          const v = dt > 2 ? haversine(a.lat, a.lon, b.lat, b.lon) / dt : 0;
+          if (v >= 0.35 && v <= 2.2) pace = Math.max(0.75, Math.min(1.7, v));
+        }
+        const mins = Math.max(1, Math.ceil((dist / pace) / 60));
+        els.etaChip.textContent = '≈ ' + mins + ' min walk';
+        els.etaChip.hidden = false;
+        els.etaChip.title = 'Estimated at about ' + pace.toFixed(1) + ' metres per second walking pace';
+      } else {
+        els.etaChip.hidden = true;
+      }
+    }
 
     // ---- proximity arc: fills as you close in (500 m → 0 m)
     if (els.hud) {
@@ -3429,15 +3601,15 @@ input[type="range"] {
       if (band !== lastCueBand || bucket !== lastCueBucket) {
         const parts = [];
         if (band !== lastCueBand) {
-          parts.push(band === 'straight' ? 'straight ahead'
-            : band === 'right' ? 'turn right'
-            : band === 'left' ? 'turn left'
-            : band === 'sharp right' ? 'sharp right'
-            : band === 'sharp left' ? 'sharp left'
-            : 'turn around');
+          parts.push(band === 'straight' ? 'Continue straight.'
+            : band === 'right' ? 'Turn right.'
+            : band === 'left' ? 'Turn left.'
+            : band === 'sharp right' ? 'Turn sharply right.'
+            : band === 'sharp left' ? 'Turn sharply left.'
+            : 'Turn around. The car is behind you.');
         }
-        if (bucket !== lastCueBucket) parts.push(bucket + ' meters');
-        speak(parts.join(', '));
+        if (bucket !== lastCueBucket) parts.push('The car is about ' + bucket + ' meters away.');
+        speak(parts.join(' '));
         lastCueBand = band;
         lastCueBucket = bucket;
       }
@@ -3520,6 +3692,33 @@ input[type="range"] {
     ctx.globalAlpha = 1;
 
     const ang = (deg0) => rad(deg0);
+
+    // breadcrumb: faint, clipped path walked since guidance began
+    if (breadcrumb.length > 1 && userPos) {
+      const sc = niceScale(dist == null ? 100 : Math.max(20, dist));
+      const route = breadcrumb.map((p) => {
+        const d = haversine(userPos.lat, userPos.lon, p.lat, p.lon);
+        const b = bearingOf(userPos.lat, userPos.lon, p.lat, p.lon);
+        const a = ang(norm180(b - (hdg != null ? hdg : 0)));
+        const rr = Math.min(R - 4 * dpr, (d / sc) * R);
+        return [Math.sin(a) * rr, -Math.cos(a) * rr];
+      });
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, R - 2 * dpr, 0, Math.PI * 2); ctx.clip();
+      ctx.strokeStyle = 'rgba(90,176,255,.48)';
+      ctx.lineWidth = 2.2 * dpr;
+      ctx.setLineDash([3 * dpr, 4 * dpr]);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      route.forEach((p, i) => { if (!i) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let i = 0; i < route.length - 1; i += Math.max(1, Math.floor(route.length / 12))) {
+        ctx.fillStyle = 'rgba(120,190,255,.52)';
+        ctx.beginPath(); ctx.arc(route[i][0], route[i][1], 1.8 * dpr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     const px = (a, r) => [Math.sin(a) * r, -Math.cos(a) * r];
 
     // north marker (heading-up when we know heading, north-up otherwise)
@@ -3831,6 +4030,7 @@ input[type="range"] {
     spot.foundAt = Date.now();
     await saveSpot(spot);
     activeId = null;
+    breadcrumb = [];
     beep(784, 0.1, 0.06);
     setTimeout(() => beep(1046, 0.14, 0.06), 120);
     setTimeout(() => beep(1318, 0.2, 0.06), 260);
@@ -4543,6 +4743,7 @@ input[type="range"] {
     $('#setSound').checked = soundOn;
     $('#setVibe').checked = settings.vibe;
     $('#setVoice').checked = settings.voice !== false;
+    $('#setBeacon').checked = settings.beacon === true;
     calibSetIdle();
     $('#setNotify').checked = settings.notify !== false;
     updateCompassUI();
@@ -4651,6 +4852,13 @@ input[type="range"] {
     if (els.btnSoundLbl) els.btnSoundLbl.textContent = soundOn ? 'on' : 'off';
     els.btnSound.classList.toggle('on', soundOn);
     if (soundOn) beep(880, 0.08, 0.05);
+    beaconTick();
+  });
+  $('#setBeacon').addEventListener('change', (e) => {
+    settings.beacon = e.target.checked;
+    saveSettings();
+    beaconTick();
+    if (settings.beacon) toast('Stereo direction beacon on — soft pings indicate left or right', 'good');
   });
   $('#setVibe').addEventListener('change', (e) => {
     settings.vibe = e.target.checked;
@@ -4663,6 +4871,18 @@ input[type="range"] {
     if (settings.voice) speak('Voice guidance on');
   });
   $('#btnCalibStart').addEventListener('click', startCalib);
+  if (els.calibNudge) els.calibNudge.addEventListener('click', () => {
+    $('#setSound').checked = soundOn;
+    $('#setVibe').checked = settings.vibe;
+    $('#setVoice').checked = settings.voice !== false;
+    $('#setBeacon').checked = settings.beacon === true;
+    $('#setNotify').checked = settings.notify !== false;
+    updateCompassUI();
+    els.settings.hidden = false;
+    els.calibNudge.hidden = true;
+    clearTimeout(nudgeHideTimer);
+    startCalib();
+  });
   $('#btnCalibReset').addEventListener('click', () => {
     settings.calibAt = 0;
     saveSettings();
@@ -4804,6 +5024,6 @@ input[type="range"] {
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a663d4504f9d7237',t:'MTc5NjY0OTY0Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a663d4504f9d7237',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
