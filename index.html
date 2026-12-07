@@ -1475,19 +1475,20 @@ input[type="range"] {
 /* --- compass calibration: modern card with a live compass face --- */
 .calib-card { display: flex; align-items: center; gap: 14px; padding: 16px 2px 8px; }
 .calib-dial { position: relative; width: 104px; height: 104px; flex: none; }
-.calib-svg { width: 100%; height: 100%; display: block; }
+.calib-svg { width: 100%; height: 100%; display: block; overflow: hidden; }
 .calib-track { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.10); stroke-width: 5; }
 .calib-prog {
   fill: none; stroke: #FFB020; stroke-width: 5; stroke-linecap: round;
   stroke-dasharray: 326.73; stroke-dashoffset: 326.73;
-  transform: rotate(-90deg); transform-origin: 60px 60px;
+  transform: rotate(-90deg); transform-box: view-box; transform-origin: 60px 60px;
   transition: stroke-dashoffset .25s ease;
   filter: drop-shadow(0 0 6px rgba(255, 176, 32, .45));
 }
 .calib-ticks line { stroke: rgba(255, 255, 255, 0.30); stroke-width: 2; stroke-linecap: round; }
 .calib-ticks line.n { stroke: #FF5A5A; stroke-width: 2.5; }
 .calib-ticks line.minor { stroke: rgba(255, 255, 255, 0.16); }
-#calibNeedle { transform-origin: 60px 60px; transition: transform .12s linear; }
+/* The SVG rotation is expressed around the viewBox centre in its own transform attribute. */
+#calibNeedle { transition: transform .12s linear; }
 #calibNeedle .n { fill: #FF5A5A; filter: drop-shadow(0 0 4px rgba(255, 90, 90, .5)); }
 #calibNeedle .s { fill: rgba(255, 255, 255, 0.28); }
 .calib-hub { fill: #0B0F1A; stroke: rgba(255, 255, 255, 0.45); stroke-width: 2; }
@@ -1761,17 +1762,32 @@ input[type="range"] {
 }
 .set-group .set-row { gap: 12px; }
 .set-ico {
-  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  position: relative;
+  width: 36px; height: 36px; border-radius: 12px; flex: none;
   display: grid; place-items: center;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line);
   color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 8px rgba(0, 0, 0, 0.28);
 }
-.set-ico .ico { width: 18px; height: 18px; }
+.set-ico::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+.set-ico > svg.ico {
+  position: absolute; z-index: 1; left: 50%; top: 50%;
+  display: block; width: 20px; height: 20px; margin: 0;
+  transform: translate(-50%, -50%); stroke-width: 0;
+}
+.set-ico svg * { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.set-ico > svg.ico { filter: drop-shadow(0 0 5px currentColor); opacity: .97; }
 .tone-amber { background: rgba(255, 176, 32, 0.13); color: #FFB020; border-color: rgba(255, 176, 32, 0.30); }
 .tone-green { background: rgba(61, 255, 160, 0.10); color: #3DFFA0; border-color: rgba(61, 255, 160, 0.26); }
 .tone-blue  { background: rgba(90, 176, 255, 0.12); color: #5AB0FF; border-color: rgba(90, 176, 255, 0.30); }
 .tone-red   { background: rgba(255, 90, 90, 0.12); color: #FF6B6B; border-color: rgba(255, 90, 90, 0.30); }
+.tone-violet { background: rgba(170, 140, 255, 0.13); color: #B49CFF; border-color: rgba(170, 140, 255, 0.30); }
+.tone-teal  { background: rgba(70, 224, 214, 0.12); color: #4FE3D8; border-color: rgba(70, 224, 214, 0.30); }
 .row-text { flex: 1; min-width: 0; display: block; }
 .set-open {
   width: 100%;
@@ -1882,6 +1898,19 @@ input[type="range"] {
 <symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12.6 6 8.3A2.2 2.2 0 0 1 8.1 6.8h7.8a2.2 2.2 0 0 1 2.1 1.5l1.6 4.3"/><rect x="3.2" y="12.6" width="17.6" height="5.4" rx="1.9"/><path d="M6.4 18v1.7M17.6 18v1.7M6.7 15.3h2M15.3 15.3h2"/></g></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-imagedl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2.2"/><circle cx="7.6" cy="8.2" r="1.3"/><path d="m4.6 13.4 2.7-2.7a1.25 1.25 0 0 1 1.75 0l3.4 3.4"/><path d="M18.8 12.4v7.4M16.1 17.1l2.7 2.7 2.7-2.7"/></g></symbol>
+<symbol id="i-voiceg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3Z"/><path d="M5.8 10.6a6.2 6.2 0 0 0 12.4 0M12 16.8V21M9 21h6"/><path d="M9.6 7.2h4.8M9.6 9.8h4.8"/></g></symbol>
+<symbol id="i-vibe2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.4" width="6" height="17.2" rx="2"/><path d="M11 6.2h2"/><path d="M5.6 9.4 3.9 12l1.7 2.6M18.4 9.4 20.1 12l-1.7 2.6"/></g></symbol>
+<symbol id="i-battsave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="7.4" width="15.4" height="9.2" rx="2.6"/><path d="M20.8 10.6v2.8"/><path d="M11.3 9.8 8.2 13.3h3.4l-.7 2.6 3.2-3.6h-3.5l.7-2.5Z"/></g></symbol>
+<symbol id="i-compsound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="6.3"/><path d="m12.6 9.4-1.5 3.9-3.9 1.5 1.5-3.9 3.9-1.5Z"/><path d="M18.4 8.6a5 5 0 0 1 0 6.8M21 6a8.6 8.6 0 0 1 0 12"/></g></symbol>
+<symbol id="i-beacon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"/><path d="M8.2 9.1a4.6 4.6 0 0 0 0 5.8M15.8 9.1a4.6 4.6 0 0 1 0 5.8"/><path d="M5.2 6.6 2.6 12l2.6 5.4M18.8 6.6 21.4 12l-2.6 5.4"/></g></symbol>
+<symbol id="i-meteralert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.2" y="2.6" width="11.6" height="11" rx="3.4"/><path d="M10.4 11V5.2h2.6a1.9 1.9 0 0 1 0 3.8h-2.6"/><path d="M12 13.6V17M8.4 21h7.2l-.9-4H9.3l-.9 4Z"/></g></symbol>
+<symbol id="i-compsensor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6V5.4M12 18.6v1.8M20.4 12h-1.8M5.4 12H3.6"/><path d="m15.2 8.8-2 4.4-4.4 2 2-4.4 4.4-2Z"/></g></symbol>
+<symbol id="i-home2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6 12 4.2l8.2 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.4V15h-2.4v5.6H5.4A1.6 1.6 0 0 1 3.8 19v-8.4Z"/></g></symbol>
+<symbol id="i-office" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.4h16.8"/><path d="M5.4 20.4V6.2a1.6 1.6 0 0 1 1.6-1.6h6.2a1.6 1.6 0 0 1 1.6 1.6v14.2"/><path d="M14.8 10.2h2.8a1.6 1.6 0 0 1 1.6 1.6v8.6"/><path d="M8.2 8h3.4M8.2 11.4h3.4M8.2 14.8h3.4"/></g></symbol>
+<symbol id="i-garage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 20.4V9.6L12 4.4l8.6 5.2v10.8"/><path d="M6.6 20.4v-7.2h10.8v7.2"/><path d="M6.6 16.8h10.8"/></g></symbol>
+<symbol id="i-boxdown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7.8 12 3.6l8.6 4.2-8.6 4.2L3.4 7.8Z"/><path d="M3.4 7.8v8.4L12 20.4l8.6-4.2V7.8"/><path d="M12 12.2v6M9.6 15.8 12 18.3l2.4-2.5"/></g></symbol>
+<symbol id="i-boxup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7.8 12 3.6l8.6 4.2-8.6 4.2L3.4 7.8Z"/><path d="M3.4 7.8v8.4L12 20.4l8.6-4.2V7.8"/><path d="M12 18.4v-6M9.6 14.8 12 12.3l2.4 2.5"/></g></symbol>
+<symbol id="i-wipe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 9.4h15.2l-1 10.2a1.8 1.8 0 0 1-1.8 1.6H7.2a1.8 1.8 0 0 1-1.8-1.6L4.4 9.4Z"/><path d="M8.6 9.4V5.8a1.6 1.6 0 0 1 1.6-1.6h3.6a1.6 1.6 0 0 1 1.6 1.6v3.6"/><path d="m10 13.2 4 4.2M14 13.2l-4 4.2"/></g></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
 <symbol id="i-sat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9.6 9.6 4.8 4.8M8.2 13.6l2.2 2.2-2.6 2.6a3.7 3.7 0 0 1-5.2-5.2l2.6-2.6 2.2 2.2M15.8 10.4l-2.2-2.2 2.6-2.6a3.7 3.7 0 0 1 5.2 5.2l-2.6 2.6-2.2-2.2"/><path d="M12 19.6v2M9.4 21.6h5.2"/></g></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4.2M6 4.2h10.4l-2.2 3.6 2.2 3.6H6"/></g></symbol>
@@ -2182,32 +2211,32 @@ input[type="range"] {
     <div class="set-label">Guidance</div>
     <div class="set-group">
       <div class="set-row">
-        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-voice"/></svg></span>
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-voiceg"/></svg></span>
         <div class="row-text"><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
         <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe"/></svg></span>
+        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe2"/></svg></span>
         <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
         <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-dial"/></svg></span>
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-battsave"/></svg></span>
         <div class="row-text"><strong>Battery-saver guidance</strong><span>slower radar refresh and steadier compass</span></div>
         <label class="switch"><input type="checkbox" id="setBatterySaver"><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-compsound"/></svg></span>
         <div class="row-text"><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
         <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-sound"/></svg></span>
+        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-beacon"/></svg></span>
         <div class="row-text"><strong>Stereo direction beacon</strong><span>soft left/right pings toward your car</span></div>
         <label class="switch"><input type="checkbox" id="setBeacon"><i></i></label>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-meteralert"/></svg></span>
         <div class="row-text"><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
         <label class="switch"><input type="checkbox" id="setNotify" checked><i></i></label>
       </div>
@@ -2257,7 +2286,7 @@ input[type="range"] {
         </div>
       </div>
       <div class="set-row">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-comp"/></svg></span>
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-compsensor"/></svg></span>
         <div class="row-text"><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
         <label class="switch"><input type="checkbox" id="setCompass"><i></i></label>
       </div>
@@ -2266,13 +2295,13 @@ input[type="range"] {
     <div class="set-label">Quick-park places</div>
     <div class="set-group">
       <div class="set-row quick-place-setting">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-home2"/></svg></span>
         <div class="row-text"><strong>Home</strong><span id="homePlaceStatus">Not saved</span></div>
         <button id="saveHomeHere" class="btn tiny ghost" type="button">save here</button>
         <button id="clearHomePlace" class="icon-btn sm" type="button" aria-label="Clear Home place" hidden><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
       </div>
       <div class="set-row quick-place-setting">
-        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+        <span class="set-ico tone-teal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-office"/></svg></span>
         <div class="row-text"><strong>Office</strong><span id="officePlaceStatus">Not saved</span></div>
         <button id="saveOfficeHere" class="btn tiny ghost" type="button">save here</button>
         <button id="clearOfficePlace" class="icon-btn sm" type="button" aria-label="Clear Office place" hidden><svg class="ico sm" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
@@ -2291,18 +2320,18 @@ input[type="range"] {
     <div class="set-label">Data</div>
     <div class="set-group">
       <button id="btnExport" class="set-row set-open" type="button">
-        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-down"/></svg></span>
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-boxdown"/></svg></span>
         <span class="row-text"><strong>Export backup</strong><span>save every spot as a JSON file</span></span>
         <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
       </button>
       <button id="btnImport" class="set-row set-open" type="button">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-up"/></svg></span>
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-boxup"/></svg></span>
         <span class="row-text"><strong>Import backup</strong><span>restore spots from a file</span></span>
         <svg class="ico sm chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
       </button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
       <div class="set-row">
-        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-eraser"/></svg></span>
+        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wipe"/></svg></span>
         <div class="row-text"><strong>Clear all data</strong><span>erase every saved spot from this device</span></div>
         <button id="btnClear" class="btn tiny danger">clear</button>
       </div>
@@ -3270,7 +3299,12 @@ input[type="range"] {
     const pct = $('#calibPct');
     if (pct) pct.textContent = Math.round(p * 100) + '%';
     const n = $('#calibNeedle');
-    if (n && h != null) n.setAttribute('transform', 'rotate(' + Math.round(h) + ' 60 60)');
+    if (n && h != null) {
+      // Keep the pivot in SVG viewBox coordinates: CSS-pixel transform-origin
+      // values drift on scaled mobile SVGs and can fling the arrow outside.
+      n.style.removeProperty('transform');
+      n.setAttribute('transform', 'rotate(' + Math.round(h) + ' 60 60)');
+    }
   }
 
   async function startCalib() {
@@ -5316,5 +5350,5 @@ input[type="range"] {
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6640c4559ee7feb',t:'MTc5NjY1MTkzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6640c4559ee7feb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6649a36896e7e6c',t:'MTc5NjY1Nzc0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6649a36896e7e6c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
