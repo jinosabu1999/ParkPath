@@ -1240,6 +1240,52 @@ body.battery-saver .hud-arc-fill { animation: none !important; transition-durati
   cursor: pointer;
 }
 
+/* Garage Mode ticket clues */
+.garage-ticket { margin: 9px 0 10px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.035); overflow: hidden; }
+.garage-mode-label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+.garage-mode-label input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.garage-mode-switch { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.18); transition: background .18s; }
+.garage-mode-switch::after { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.garage-mode-label input:checked + .garage-mode-switch { background: var(--blue); }
+.garage-mode-label input:checked + .garage-mode-switch::after { transform: translateX(14px); }
+.garage-mode-label input:focus-visible + .garage-mode-switch { outline: 2px solid var(--amber); outline-offset: 2px; }
+.garage-mode-label > span:last-child { display: flex; flex-direction: column; gap: 1px; }
+.garage-mode-label strong { font-size: 12px; }
+.garage-mode-label small, .garage-fields > small { color: var(--dim); font-size: 10.5px; line-height: 1.35; }
+.garage-fields { border-top: 1px solid var(--line); padding: 9px 10px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.garage-fields[hidden] { display: none; }
+.garage-fields .field { margin: 0; min-width: 0; }
+.garage-fields .field:last-of-type { grid-column: 1 / -1; }
+.garage-fields .field span { font-size: 10.5px; margin-bottom: 3px; }
+.garage-fields .field input { padding: 8px 10px; font-size: 13px; border-radius: 11px; }
+.garage-fields > small { grid-column: 1 / -1; }
+.garage-find-card { margin: 10px 0; padding: 13px; border-radius: 17px; border: 1px solid rgba(90,176,255,.28); background: linear-gradient(145deg, rgba(90,176,255,.11), var(--glass)); box-shadow: var(--spec); }
+.garage-find-head { display: flex; align-items: center; gap: 9px; color: var(--blue); }
+.garage-find-head .ico { width: 22px; height: 22px; }
+.garage-find-head div { display: flex; flex-direction: column; min-width: 0; }
+.garage-find-head strong { color: var(--text); font-size: 14px; }
+.garage-find-head span { color: var(--dim); font-size: 11px; }
+.garage-find-details { margin: 10px 0; display: grid; gap: 7px; }
+.garage-detail-row { display: flex; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid var(--hair); font-size: 12px; }
+.garage-detail-row span { color: var(--dim); flex: none; }
+.garage-detail-row strong { text-align: right; overflow-wrap: anywhere; }
+.garage-no-details { color: var(--dim); font-size: 12px; }
+.garage-gps-toggle { width: 100%; min-height: 38px; border: 1px solid rgba(90,176,255,.32); border-radius: 12px; background: rgba(90,176,255,.08); color: var(--blue); font: 700 12px var(--sans); cursor: pointer; }
+.garage-manual-guidance #findHud, .garage-manual-guidance .hud-copy, .garage-manual-guidance #returnModeBar { display: none !important; }
+.garage-manual-guidance #btnCompass, .garage-manual-guidance #btnSound { display: none !important; }
+.meter-check { display: flex; align-items: center; gap: 9px; margin: 10px 0; padding: 10px 11px; border: 1px solid rgba(255,176,32,.28); border-radius: 15px; background: rgba(255,176,32,.075); }
+.meter-check[hidden] { display: none; }
+.meter-check.expired { border-color: rgba(255,90,90,.42); background: rgba(255,90,90,.10); }
+.meter-check-icon { flex: none; color: var(--amber); }
+.meter-check.expired .meter-check-icon, .meter-check.expired .meter-check-copy strong { color: var(--red); }
+.meter-check-icon .ico { width: 19px; height: 19px; }
+.meter-check-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.meter-check-copy strong { font-size: 11px; color: var(--amber); }
+.meter-check-copy span { font-size: 10.5px; line-height: 1.3; color: var(--dim); }
+.meter-add15 { flex: none; border: 1px solid rgba(255,176,32,.33); border-radius: 999px; padding: 6px 8px; background: rgba(255,176,32,.10); color: var(--amber); font: 700 10px var(--sans); cursor: pointer; }
+.meter-add15[hidden] { display: none; }
+.timer-reliability { display: block; margin-top: 6px; color: var(--dim); font-size: 10px; line-height: 1.35; }
+
 /* timer — iOS segmented control */
 .timer-row { margin-bottom: 16px; }
 .timer-label {
@@ -2009,6 +2055,11 @@ input[type="range"] {
       </span>
       <span class="ab-go">walk to it</span>
     </button>
+    <div id="meterCheckPark" class="meter-check" hidden>
+      <span class="meter-check-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-clock"/></svg></span>
+      <span class="meter-check-copy"><strong id="meterCheckParkTitle">Parking timer</strong><span id="meterCheckParkText"></span></span>
+      <button type="button" class="meter-add15" data-meter-add15>Check again in 15m</button>
+    </div>
 
     <p class="tagline">Where did I park?<span>One deliberate slide — it's remembered.</span></p>
 
@@ -2083,6 +2134,21 @@ input[type="range"] {
           <button type="button" data-return-mode="navigate" aria-pressed="false">Navigate</button>
           <button type="button" data-return-mode="recognize" aria-pressed="false">Recognize</button>
         </div>
+      </div>
+      <section id="garageFindCard" class="garage-find-card" hidden aria-label="Saved garage details">
+        <div class="garage-find-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-garage"/></svg><div><strong>Garage details</strong><span>Indoor GPS can drift; use these saved clues.</span></div></div>
+        <div class="garage-find-details">
+          <div id="garageFindLevelRow" class="garage-detail-row" hidden><span>Level</span><strong id="garageFindLevel"></strong></div>
+          <div id="garageFindZoneRow" class="garage-detail-row" hidden><span>Zone / row</span><strong id="garageFindZone"></strong></div>
+          <div id="garageFindLandmarkRow" class="garage-detail-row" hidden><span>Nearby landmark</span><strong id="garageFindLandmark"></strong></div>
+          <p id="garageFindEmpty" class="garage-no-details" hidden>No level details yet. Edit this ticket to add a level, row, or landmark.</p>
+        </div>
+        <button type="button" id="garageGpsToggle" class="garage-gps-toggle" aria-pressed="false">Use GPS guidance anyway</button>
+      </section>
+      <div id="meterCheckFind" class="meter-check" hidden>
+        <span class="meter-check-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-clock"/></svg></span>
+        <span class="meter-check-copy"><strong id="meterCheckFindTitle">Parking timer</strong><span id="meterCheckFindText"></span></span>
+        <button type="button" class="meter-add15" data-meter-add15>Check again in 15m</button>
       </div>
       <!-- one instrument: sonar HUD = distance + radar + needle + compass rose -->
       <div class="hud" id="findHud">
@@ -2231,6 +2297,15 @@ input[type="range"] {
           <option value="office">Office</option>
         </select>
       </label>
+      <div class="garage-ticket">
+        <label class="garage-mode-label"><input id="fGarageMode" type="checkbox"><span class="garage-mode-switch" aria-hidden="true"></span><span><strong>Garage Mode</strong><small>Remember level, row, and a nearby landmark</small></span></label>
+        <div id="garageFields" class="garage-fields" hidden>
+          <label class="field"><span>Level</span><input id="fGarageLevel" type="text" maxlength="24" placeholder="P2, Level 3"></label>
+          <label class="field"><span>Zone / row</span><input id="fGarageZone" type="text" maxlength="32" placeholder="Blue · Row D"></label>
+          <label class="field"><span>Nearby landmark</span><input id="fGarageLandmark" type="text" maxlength="48" placeholder="Near lift B"></label>
+          <small>Find will show these clues first instead of relying on indoor GPS.</small>
+        </div>
+      </div>
       <div id="departureReminderCard" class="departure-reminder" hidden>
         <span class="departure-reminder-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
         <span class="departure-reminder-copy"><strong>Before you leave</strong><span id="departureReminderText"></span></span>
@@ -2263,6 +2338,8 @@ input[type="range"] {
         <button data-min="120">2h</button>
         <button data-min="240">4h</button>
       </div>
+      <small id="timerEditStatus" class="timer-reliability" hidden></small>
+      <small class="timer-reliability">The countdown is saved. Browser alerts may be delayed or unavailable when ParkPath is closed or suspended.</small>
     </div>
 
     <div class="perf" aria-hidden="true"></div>
@@ -2286,40 +2363,6 @@ input[type="range"] {
     <div class="sheet-head">
       <h3 id="setTitle">Settings</h3>
       <button class="icon-btn sm" data-close="settings" aria-label="Close">✕</button>
-    </div>
-
-    <div class="set-label">Guidance</div>
-    <div class="set-group">
-      <div class="set-row">
-        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-voiceg"/></svg></span>
-        <div class="row-text"><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
-        <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
-      </div>
-      <div class="set-row">
-        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe2"/></svg></span>
-        <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
-        <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
-      </div>
-      <div class="set-row">
-        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-battsave"/></svg></span>
-        <div class="row-text"><strong>Battery-saver guidance</strong><span>slower radar refresh and steadier compass</span></div>
-        <label class="switch"><input type="checkbox" id="setBatterySaver"><i></i></label>
-      </div>
-      <div class="set-row">
-        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-compsound"/></svg></span>
-        <div class="row-text"><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
-        <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
-      </div>
-      <div class="set-row">
-        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-beacon"/></svg></span>
-        <div class="row-text"><strong>Stereo direction beacon</strong><span>soft left/right pings toward your car</span></div>
-        <label class="switch"><input type="checkbox" id="setBeacon"><i></i></label>
-      </div>
-      <div class="set-row">
-        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-meteralert"/></svg></span>
-        <div class="row-text"><strong>Parking alerts</strong><span>notify me when the meter expires</span></div>
-        <label class="switch"><input type="checkbox" id="setNotify" checked><i></i></label>
-      </div>
     </div>
 
     <div class="set-label">Compass</div>
@@ -2369,6 +2412,41 @@ input[type="range"] {
         <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-compsensor"/></svg></span>
         <div class="row-text"><strong>Compass sensor</strong><span id="compassState">not enabled</span></div>
         <label class="switch"><input type="checkbox" id="setCompass"><i></i></label>
+      </div>
+    </div>
+
+
+    <div class="set-label">Guidance</div>
+    <div class="set-group">
+      <div class="set-row">
+        <span class="set-ico tone-amber" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-voiceg"/></svg></span>
+        <div class="row-text"><strong>Voice guidance</strong><span>spoken cues while walking back</span></div>
+        <label class="switch"><input type="checkbox" id="setVoice" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vibe2"/></svg></span>
+        <div class="row-text"><strong>Vibration</strong><span>haptic pings (Android)</span></div>
+        <label class="switch"><input type="checkbox" id="setVibe" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-green" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-battsave"/></svg></span>
+        <div class="row-text"><strong>Battery-saver guidance</strong><span>slower radar refresh and steadier compass</span></div>
+        <label class="switch"><input type="checkbox" id="setBatterySaver"><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-blue" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-compsound"/></svg></span>
+        <div class="row-text"><strong>Compass sound</strong><span>beep when you're facing your car</span></div>
+        <label class="switch"><input type="checkbox" id="setSound" checked><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-beacon"/></svg></span>
+        <div class="row-text"><strong>Stereo direction beacon</strong><span>soft left/right pings toward your car</span></div>
+        <label class="switch"><input type="checkbox" id="setBeacon"><i></i></label>
+      </div>
+      <div class="set-row">
+        <span class="set-ico tone-red" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-meteralert"/></svg></span>
+        <div class="row-text"><strong>Parking alerts</strong><span>best-effort browser alert while ParkPath is active</span></div>
+        <label class="switch"><input type="checkbox" id="setNotify" checked><i></i></label>
       </div>
     </div>
 
@@ -2608,8 +2686,8 @@ input[type="range"] {
     if (!cars.some((c) => c.id === cid)) return;
     currentCarId = cid;
     saveCars();
-    const open = sortedSpots().find((s) => !s.foundAt && !s.replacedAt && s.carId === cid);
-    activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
+    const open = sortedSpots().find((s) => !s.foundAt && !s.replacedAt && s.carId === cid && shouldResumeOpenSpot(s));
+    activeId = open ? open.id : null;
     lastCueSpot = null;
     returnModeOverride = 'auto';
     syncVehicleReminderInput();
@@ -2762,6 +2840,7 @@ input[type="range"] {
   let editingId = null;         // spot open in the sheet
   let pendingPhoto = null;      // photo dataURL while sheet open
   let pendingTimerMin = 0;      // selected timer chip while sheet open
+  let pendingTimerChanged = false; // avoid clearing an expired timer while editing other ticket fields
 
   let userPos = null;           // {lat, lon, acc, heading, speed, ts}
   let geoWatch = null;
@@ -2772,6 +2851,7 @@ input[type="range"] {
   let lastCueSpot = null, lastCueBand = null, lastCueBucket = 0;
   let returnModeOverride = 'auto';
   let returnModeCurrent = 'navigate';
+  let garageGpsGuidance = false;
   let arriveSpoke = false;
   let lastSpeakAt = 0, lastSpeakText = '';
 
@@ -3528,6 +3608,14 @@ input[type="range"] {
     return spots.slice().sort((a, b) => b.createdAt - a.createdAt);
   }
 
+  function shouldResumeOpenSpot(spot) {
+    if (!spot || spot.foundAt || spot.replacedAt) return false;
+    const now = Date.now();
+    if (now - spot.createdAt < 18 * 3600000) return true;
+    // Keep an overdue meter ticket available when someone returns after a long break.
+    return !!(spot.timerEndsAt && now >= spot.timerEndsAt && now - spot.timerEndsAt <= 48 * 3600000);
+  }
+
   async function saveSpot(spot) {
     await dbPut(spot);
     const i = spots.findIndex((s) => s.id === spot.id);
@@ -3619,7 +3707,8 @@ input[type="range"] {
       acc: pos ? pos.acc : null, locPending: !pos,
       createdAt: now, foundAt: null,
       name: old && old.name ? old.name : '', note: '', photo: null,
-      timerEndsAt: null, place: old && old.name ? old.name : '', category: 'street'
+      timerEndsAt: null, place: old && old.name ? old.name : '', category: 'street',
+      garageMode: false, garageLevel: '', garageZone: '', garageLandmark: ''
     };
     spots.push(spot);
     activeId = spot.id;
@@ -3696,9 +3785,38 @@ input[type="range"] {
     });
   }
 
+  function garageSummary(spot) {
+    if (!spot || !spot.garageMode) return '';
+    const details = [spot.garageLevel, spot.garageZone, spot.garageLandmark]
+      .map((v) => String(v || '').trim()).filter(Boolean).join(' · ');
+    return details || 'Garage Mode';
+  }
+
+  function renderFindSpotIdentity(spot) {
+    if (spot.photo) {
+      els.findPhotoBtn.hidden = false;
+      if (els.findPhoto.getAttribute('src') !== spot.photo) els.findPhoto.src = spot.photo;
+    } else {
+      els.findPhotoBtn.hidden = true;
+    }
+    els.spotName.textContent = spot.name || 'Unnamed spot';
+    const catKey = CATEGORIES[spot.category] ? spot.category : 'street';
+    const cat = CATEGORIES[catKey];
+    els.spotCategory.textContent = cat.label;
+    els.spotCategory.className = 'spot-category cat-' + catKey;
+    const when = new Date(spot.createdAt);
+    const garageBits = garageSummary(spot);
+    els.spotMeta.textContent =
+      (spot.name ? '' : 'parked ') + when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
+      (spot.note ? ' · ' + spot.note : '') + (garageBits ? ' · ' + garageBits : '');
+  }
+
   function updateFind() {
     const spot = activeSpot();
     if (!spot) {
+      els.findLive.classList.remove('garage-manual-guidance');
+      $('#garageFindCard').hidden = true;
+      renderMeterCheck(null);
       renderNowHeader();
       $('#quickDepartureReminder').hidden = true;
       els.findEmpty.hidden = false;
@@ -3714,6 +3832,7 @@ input[type="range"] {
     els.findEmpty.hidden = true;
     els.findLive.hidden = false;
     renderQuickDepartureReminder(spot);
+    renderMeterCheck(spot);
 
     if (lastCueSpot !== spot.id) {
       lastCueSpot = spot.id;
@@ -3721,6 +3840,7 @@ input[type="range"] {
       lastCueBucket = 0;
       arriveSpoke = false;
       returnModeOverride = 'auto';
+      garageGpsGuidance = false;
     }
 
     const hdg = currentHeading();
@@ -3738,6 +3858,19 @@ input[type="range"] {
     } else {
       els.distVal.textContent = '–';
       els.distUnit.textContent = '';
+    }
+
+    const garageManual = !!spot.garageMode && !garageGpsGuidance;
+    els.findLive.classList.toggle('garage-manual-guidance', garageManual);
+    renderGarageFindCard(spot, garageManual);
+    if (garageManual) {
+      // In a garage, avoid presenting indoor GPS drift as reliable guidance.
+      lastGuidance = { dist: null, brg: null, hdg: null };
+      beaconTick();
+      if (els.etaChip) els.etaChip.hidden = true;
+      renderFindSpotIdentity(spot);
+      renderNowHeader();
+      return;
     }
 
     updateReturnMode(dist);
@@ -3828,7 +3961,7 @@ input[type="range"] {
     if (spot.timerEndsAt) {
       const left = spot.timerEndsAt - now;
       els.timerChip.hidden = false;
-      els.btnAdd15.hidden = false;
+      els.btnAdd15.hidden = left <= 0;
       if (left > 0) {
         els.timerChip.textContent = '⏱ ' + fmtClock(left);
         els.timerChip.className = 'chip chip-warn';
@@ -3842,23 +3975,7 @@ input[type="range"] {
     }
 
     // ---- photo / mini card
-    if (spot.photo) {
-      els.findPhotoBtn.hidden = false;
-      if (els.findPhoto.getAttribute('src') !== spot.photo) els.findPhoto.src = spot.photo;
-    } else {
-      els.findPhotoBtn.hidden = true;
-    }
-    els.spotName.textContent = spot.name || 'Unnamed spot';
-    const cat = CATEGORIES[spot.category] || CATEGORIES.street;
-    if (els.spotCategory) {
-      els.spotCategory.textContent = cat.label;
-      els.spotCategory.className = 'spot-category cat-' + (CATEGORIES[spot.category] ? spot.category : 'street');
-    }
-    const when = new Date(spot.createdAt);
-    els.spotMeta.textContent =
-      (spot.name ? '' : 'parked ') +
-      when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
-      (spot.note ? ' · ' + spot.note : '');
+    renderFindSpotIdentity(spot);
 
     // ---- hint
     if (hdg == null) {
@@ -4241,7 +4358,8 @@ input[type="range"] {
       createdAt: Date.now(), foundAt: null,
       name: isOffice ? 'Office' : 'Home', note: '', photo: null,
       timerEndsAt: null, place: isOffice ? 'Office' : 'Home',
-      category: isOffice ? 'office' : 'street', quickPlace: key
+      category: isOffice ? 'office' : 'street', quickPlace: key,
+      garageMode: false, garageLevel: '', garageZone: '', garageLandmark: ''
     };
     spots.push(spot);
     activeId = spot.id;
@@ -4270,6 +4388,7 @@ input[type="range"] {
     if (els.ctxPlace.textContent !== place) els.ctxPlace.textContent = place;
 
     const a = activeSpot();
+    renderMeterCheck(a);
     if (a) {
       els.activeBanner.hidden = false;
       $('#abName').textContent = a.name || 'Unnamed spot';
@@ -4289,6 +4408,8 @@ input[type="range"] {
         const left = a.timerEndsAt - Date.now();
         meta += ' · ' + (left > 0 ? '⏱ ' + fmtClock(left) : '⏱ expired');
       }
+      const garageHint = garageSummary(a);
+      if (garageHint) meta += ' · ' + garageHint;
       if ($('#abMeta').textContent !== meta) $('#abMeta').textContent = meta;
     } else if (!els.activeBanner.hidden) {
       els.activeBanner.hidden = true;
@@ -4321,7 +4442,7 @@ input[type="range"] {
       }
       return;
     }
-    const sig = list.map((s) => s.id + '|' + relTime(s.createdAt) + '|' + (s.name || '') + '|' + (s.category || 'street')).join(';') +
+    const sig = list.map((s) => s.id + '|' + relTime(s.createdAt) + '|' + (s.name || '') + '|' + (s.category || 'street') + '|' + garageSummary(s)).join(';') +
       (userPos ? '|' + Math.round(userPos.lat * 2000) + ',' + Math.round(userPos.lon * 2000) : '');
     if (sig === recentSig) return;
     recentSig = sig;
@@ -4335,6 +4456,7 @@ input[type="range"] {
         '<span class="rr-mid">' +
         '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
         '<span class="rr-meta">' + relTime(s.createdAt) + '</span>' +
+        (garageSummary(s) ? '<span class="rr-meta">' + esc(garageSummary(s)) + '</span>' : '') +
         '<span class="category-badge cat-' + catKey + '">' + cat.label + '</span>' +
         '</span>' +
         (dd ? '<span class="rr-dist">' + dd.v + dd.u + '</span>' : '') +
@@ -4369,7 +4491,7 @@ input[type="range"] {
     }
     const sig = historyCategory + '|' + list.map((s) =>
       s.id + '|' + s.name + '|' + (s.category || 'street') + '|' + (s.foundAt ? 1 : 0) + '|' + (s.replacedAt || 0) + '|' + (s.timerEndsAt || 0) + '|' +
-      (s.id === activeId) + '|' + (s.photo ? 1 : 0) + '|' + (s.note || '')
+      (s.id === activeId) + '|' + (s.photo ? 1 : 0) + '|' + (s.note || '') + '|' + garageSummary(s)
     ).join(';') + (userPos ? '|' + Math.round(userPos.lat * 500) + ',' + Math.round(userPos.lon * 500) : '');
     if (sig === histSig) return;
     histSig = sig;
@@ -4392,6 +4514,7 @@ input[type="range"] {
         '<div class="hist-mid">' +
           '<strong>' + esc(s.name || 'Unnamed spot') + '</strong>' +
           '<span class="hm-sub">' + fmtTime(s.createdAt) + '</span>' +
+          (garageSummary(s) ? '<span class="hm-note">' + esc(garageSummary(s)) + '</span>' : '') +
           '<span class="category-badge cat-' + catKey + '">' + cat.label + '</span>' +
           (s.note ? '<span class="hm-note">' + esc(s.note) + '</span>' : '') +
         '</div>' +
@@ -4427,6 +4550,7 @@ input[type="range"] {
       label = spot ? 'Car parked' : (gpsState === 'blocked' ? 'Ready to save a spot' : 'Ready to park');
     } else if (view === 'find') {
       if (!spot) label = 'No active spot';
+      else if (spot.garageMode && !garageGpsGuidance) label = 'Garage details';
       else {
         const d = Number.isFinite(dist) ? dist : lastGuidance.dist;
         label = d == null ? 'Finding your car' : (d <= 24 ? 'Near your car' : 'Walking back');
@@ -4487,6 +4611,7 @@ input[type="range"] {
     spot.replaceReason = null;
     await saveSpot(spot);
     activeId = null;
+    renderMeterCheck(null);
     breadcrumb = [];
     beep(784, 0.1, 0.06);
     setTimeout(() => beep(1046, 0.14, 0.06), 120);
@@ -4497,6 +4622,56 @@ input[type="range"] {
     setTimeout(() => { els.celebrate.hidden = true; }, 1500);
     setTimeout(() => { switchView('park'); }, 900);
     toast('Car found — spot closed', 'good');
+  }
+
+  function renderGarageFindCard(spot, garageManual) {
+    const card = $('#garageFindCard');
+    if (!card) return;
+    const enabled = !!(spot && spot.garageMode);
+    card.hidden = !enabled;
+    if (!enabled) return;
+    const entries = [
+      ['garageFindLevelRow', 'garageFindLevel', spot.garageLevel],
+      ['garageFindZoneRow', 'garageFindZone', spot.garageZone],
+      ['garageFindLandmarkRow', 'garageFindLandmark', spot.garageLandmark]
+    ];
+    let hasDetails = false;
+    for (const [rowId, valueId, value] of entries) {
+      const row = $('#' + rowId);
+      const clean = String(value || '').trim();
+      row.hidden = !clean;
+      if (clean) { $('#' + valueId).textContent = clean; hasDetails = true; }
+    }
+    $('#garageFindEmpty').hidden = hasDetails;
+    const btn = $('#garageGpsToggle');
+    btn.textContent = garageManual ? 'Use GPS guidance anyway' : 'Hide indoor GPS guidance';
+    btn.setAttribute('aria-pressed', String(!garageManual));
+  }
+
+  function renderMeterCheck(spot) {
+    for (const suffix of ['Park', 'Find']) {
+      const card = $('#meterCheck' + suffix);
+      const title = $('#meterCheck' + suffix + 'Title');
+      const text = $('#meterCheck' + suffix + 'Text');
+      const button = card && card.querySelector('[data-meter-add15]');
+      if (!card) continue;
+      if (!spot || !spot.timerEndsAt) { card.hidden = true; continue; }
+      const left = spot.timerEndsAt - Date.now();
+      card.hidden = false;
+      card.classList.toggle('expired', left <= 0);
+      if (left <= 0) {
+        if (title.textContent !== 'Meter time passed') title.textContent = 'Meter time passed';
+        const msg = 'Check the sign or receipt. Browser alerts may not run while ParkPath is closed or suspended.';
+        if (text.textContent !== msg) text.textContent = msg;
+        if (button) button.hidden = false;
+      } else {
+        const label = 'Meter check · ' + fmtClock(left) + ' left';
+        if (title.textContent !== label) title.textContent = label;
+        const msg = 'Countdown saved. Alerts are not guaranteed while the app is closed or suspended.';
+        if (text.textContent !== msg) text.textContent = msg;
+        if (button) button.hidden = true;
+      }
+    }
   }
 
   // ---------------------------------------------------------- sheet
@@ -4519,11 +4694,20 @@ input[type="range"] {
     $('#sheetWhen').textContent = fmtTime(s.createdAt);
     $('#fName').value = s.name || '';
     $('#fNote').value = s.note || '';
+    $('#fCategory').value = CATEGORIES[s.category] ? s.category : 'street';
+    $('#fGarageMode').checked = !!s.garageMode;
+    $('#fGarageLevel').value = s.garageLevel || '';
+    $('#fGarageZone').value = s.garageZone || '';
+    $('#fGarageLandmark').value = s.garageLandmark || '';
+    $('#garageFields').hidden = !s.garageMode;
     renderDepartureReminder(s, isNew);
     pendingPhoto = s.photo || null;
     pendingTimerMin = 0;
     renderPhotoPrev();
     syncTimerChips(s.timerEndsAt && s.timerEndsAt > Date.now() ? Math.round((s.timerEndsAt - Date.now()) / 60000) : 0);
+    const timerEditStatus = $('#timerEditStatus');
+    timerEditStatus.hidden = !(s.timerEndsAt && s.timerEndsAt <= Date.now());
+    timerEditStatus.textContent = 'This timer has passed. Saving other edits keeps the check; tap off to clear it or choose a time to reset it.';
     $('#sheetCoords').textContent = s.lat != null
       ? coordStr(s.lat, s.lon) + (s.acc == null || s.imported ? '  ·  imported pin' : '')
       : 'acquiring location…';
@@ -4570,11 +4754,12 @@ input[type="range"] {
     }
   }
 
-  function syncTimerChips(min) {
+  function syncTimerChips(min, changed) {
     $$('#timerChips button').forEach((b) => {
       b.classList.toggle('sel', Number(b.dataset.min) === min);
     });
     pendingTimerMin = min;
+    pendingTimerChanged = !!changed;
   }
 
   async function saveSheet() {
@@ -4583,11 +4768,19 @@ input[type="range"] {
     s.name = $('#fName').value.trim();
     s.note = $('#fNote').value.trim();
     s.category = CATEGORIES[$('#fCategory').value] ? $('#fCategory').value : 'street';
+    const garageModeChanged = !!s.garageMode !== $('#fGarageMode').checked;
+    s.garageMode = $('#fGarageMode').checked;
+    if (activeId === s.id && garageModeChanged) garageGpsGuidance = false;
+    s.garageLevel = $('#fGarageLevel').value.trim().slice(0, 24);
+    s.garageZone = $('#fGarageZone').value.trim().slice(0, 32);
+    s.garageLandmark = $('#fGarageLandmark').value.trim().slice(0, 48);
     s.photo = pendingPhoto;
-    if (pendingTimerMin > 0) s.timerEndsAt = Date.now() + pendingTimerMin * 60000;
-    else s.timerEndsAt = null;
-    timerNotified.delete(s.id);
-    if (pendingTimerMin > 0) askNotify();
+    if (pendingTimerChanged) {
+      if (pendingTimerMin > 0) s.timerEndsAt = Date.now() + pendingTimerMin * 60000;
+      else s.timerEndsAt = null;
+      timerNotified.delete(s.id);
+      if (pendingTimerMin > 0) askNotify();
+    }
     await saveSpot(s);
     beep(920, 0.07, 0.04);
     toast('Saved ✓', 'good');
@@ -4672,7 +4865,7 @@ input[type="range"] {
     if (!('Notification' in window)) return;
     if (Notification.permission === 'default') {
       Notification.requestPermission().then((p) => {
-        if (p === 'granted') toast('Parking alerts enabled', 'good');
+        if (p === 'granted') toast('Browser alert enabled while ParkPath is active', 'good');
       }).catch(() => {});
     }
   }
@@ -4684,13 +4877,26 @@ input[type="range"] {
     }
   }
 
+  async function add15ToActiveTimer() {
+    const spot = activeSpot();
+    if (!spot || !spot.timerEndsAt) return false;
+    spot.timerEndsAt = Math.max(Date.now(), spot.timerEndsAt) + 15 * 60000;
+    timerNotified.delete(spot.id);
+    await saveSpot(spot);
+    renderMeterCheck(spot);
+    if (view === 'find') updateFind();
+    if (view === 'park') renderParkChrome();
+    return true;
+  }
+
   function timerTick() {
     const spot = activeSpot();
+    renderMeterCheck(spot);
     if (!spot || !spot.timerEndsAt) return;
     if (Date.now() >= spot.timerEndsAt && !timerNotified.has(spot.id)) {
       timerNotified.add(spot.id);
       notify('⏱ Parking meter expired', spot.name || 'Your parking timer is up');
-      toast('Parking meter expired — tap to +15m', 'bad');
+      toast('Meter time passed — check the sign or receipt', 'bad');
       speak('Parking meter expired');
       beep(600, 0.15, 0.06);
       setTimeout(() => beep(600, 0.15, 0.06), 350);
@@ -4699,16 +4905,7 @@ input[type="range"] {
   }
 
   // toast tap → snooze 15 min
-  els.toast.addEventListener('click', async () => {
-    const spot = activeSpot();
-    if (spot && spot.timerEndsAt && spot.timerEndsAt <= Date.now()) {
-      spot.timerEndsAt = Date.now() + 15 * 60000;
-      timerNotified.delete(spot.id);
-      await saveSpot(spot);
-      toast('+15 minutes added', 'good');
-    }
-    els.toast.hidden = true;
-  });
+  els.toast.addEventListener('click', () => { els.toast.hidden = true; });
 
   // ---------------------------------------------------------- photo
   async function compressImage(file) {
@@ -4930,6 +5127,7 @@ input[type="range"] {
           const spot = Object.assign({
             id: uid(), createdAt: Date.now(), foundAt: null,
             name: '', note: '', photo: null, timerEndsAt: null, acc: 0,
+            garageMode: false, garageLevel: '', garageZone: '', garageLandmark: '',
             carId: currentCarId
           }, raw);
           if (!spots.some((s) => s.id === spot.id)) {
@@ -4958,9 +5156,15 @@ input[type="range"] {
   function releaseWakeLock() {
     try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && view === 'find') requestWakeLock();
-  });
+  function checkMeterOnReturn() {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    timerTick();
+    if (view === 'find') { updateFind(); if (view === 'find') requestWakeLock(); }
+    else if (view === 'park') renderParkChrome();
+  }
+  document.addEventListener('visibilitychange', checkMeterOnReturn);
+  window.addEventListener('pageshow', checkMeterOnReturn);
+  window.addEventListener('focus', checkMeterOnReturn);
 
   // ---------------------------------------------------------- events
   // tabs
@@ -5235,12 +5439,18 @@ input[type="range"] {
   $('#btnShareSpot').addEventListener('click', () => shareSpot(activeSpot()));
   els.findPhotoBtn.addEventListener('click', () => { if (activeId) openSheet(activeId, false); });
   els.btnAdd15.addEventListener('click', async () => {
-    const s = activeSpot();
-    if (!s) return;
-    s.timerEndsAt = Math.max(Date.now(), s.timerEndsAt || 0) + 15 * 60000;
-    timerNotified.delete(s.id);
-    await saveSpot(s);
-    toast('+15 minutes', 'good');
+    if (await add15ToActiveTimer()) toast('Another meter check set for 15 minutes', 'good');
+  });
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-meter-add15]')) return;
+    if (await add15ToActiveTimer()) toast('Another meter check set for 15 minutes', 'good');
+  });
+  $('#fGarageMode').addEventListener('change', (e) => {
+    $('#garageFields').hidden = !e.target.checked;
+  });
+  $('#garageGpsToggle').addEventListener('click', () => {
+    garageGpsGuidance = !garageGpsGuidance;
+    updateFind();
   });
 
   // sheet
@@ -5269,7 +5479,10 @@ input[type="range"] {
     renderPhotoPrev();
   });
   $$('#timerChips button').forEach((b) => {
-    b.addEventListener('click', () => syncTimerChips(Number(b.dataset.min)));
+    b.addEventListener('click', () => {
+      syncTimerChips(Number(b.dataset.min), true);
+      $('#timerEditStatus').hidden = true;
+    });
   });
 
   // settings
@@ -5505,7 +5718,7 @@ input[type="range"] {
           return;
         }
       }
-      toast('Parking alerts on', 'good');
+      toast('Best-effort browser alerts enabled', 'good');
     } else {
       settings.notify = false;
       saveSettings();
@@ -5555,9 +5768,9 @@ input[type="range"] {
     // vehicles: ensure a profile exists + tag legacy spots, then persist the tag
     const tagged = ensureCars(spots);
     for (const s of tagged) { try { await dbPut(s); } catch (e) {} }
-    // auto-resume only a recent forgotten spot for THIS vehicle (parked < 18h, never found)
-    const open = sortedSpots().find((s) => !s.foundAt && !s.replacedAt && s.carId === currentCarId);
-    activeId = open && Date.now() - open.createdAt < 18 * 3600 * 1000 ? open.id : null;
+    // Resume a recent open spot, plus an overdue-meter ticket for up to 48h after expiry.
+    const open = sortedSpots().find((s) => !s.foundAt && !s.replacedAt && s.carId === currentCarId && shouldResumeOpenSpot(s));
+    activeId = open ? open.id : null;
 
     startGeo();
 
@@ -5605,6 +5818,6 @@ input[type="range"] {
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a683c20d2cdb7f45',t:'MTc5Njk4NDQzOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a683c20d2cdb7f45',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
